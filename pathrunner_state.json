@@ -1,0 +1,288 @@
+{
+  "currentUserId": "u_1796200154755",
+  "activeQuizId": "quiz_zerotrust_102",
+  "activeFolderId": "quiz_zerotrust_102",
+  "highScore": 200,
+  "lastScore": 200,
+  "users": [
+    {
+      "id": "u_student",
+      "name": "Maya",
+      "role": "Student",
+      "password": "123",
+      "dinoColor": "#10b981",
+      "scarfColor": "#ef4444"
+    },
+    {
+      "id": "u_teacher",
+      "name": "Cruz",
+      "role": "Teacher",
+      "password": "123",
+      "dinoColor": "#f59e0b",
+      "scarfColor": "#2563eb"
+    },
+    {
+      "id": "u_admin",
+      "name": "Reyes",
+      "role": "Admin",
+      "password": "123",
+      "dinoColor": "#8b5cf6",
+      "scarfColor": "#facc15"
+    },
+    {
+      "id": "u_auditor",
+      "name": "Alex",
+      "role": "Auditor",
+      "password": "123",
+      "dinoColor": "#06b6d4",
+      "scarfColor": "#f97316"
+    },
+    {
+      "id": "u_1796200154755",
+      "name": "chris",
+      "role": "Student",
+      "password": "chris",
+      "dinoColor": "#10b981",
+      "scarfColor": "#ef4444"
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "quiz_rbac_101",
+      "title": "RBAC Tunnels",
+      "status": "PUBLISHED",
+      "author": "system",
+      "questions": [
+        {
+          "prompt": "Which principle grants users only the minimum permissions needed?",
+          "tunnels": [
+            "Least Privilege",
+            "Open Access",
+            "Root Sharing"
+          ],
+          "correct": 0
+        },
+        {
+          "prompt": "In RBAC, permissions are assigned directly to what?",
+          "tunnels": [
+            "IP Addresses",
+            "Roles",
+            "Browser Cookies",
+            "Passwords"
+          ],
+          "correct": 1
+        },
+        {
+          "prompt": "Who approves DRAFT courses before students can run them?",
+          "tunnels": [
+            "Guest",
+            "Student",
+            "Admin"
+          ],
+          "correct": 2
+        }
+      ]
+    },
+    {
+      "id": "quiz_zerotrust_102",
+      "title": "Zero-Trust Caverns",
+      "status": "PUBLISHED",
+      "author": "system",
+      "questions": [
+        {
+          "prompt": "What is the core motto of Zero-Trust Architecture?",
+          "tunnels": [
+            "Trust Once",
+            "Never Trust, Always Verify",
+            "Perimeter Only"
+          ],
+          "correct": 1
+        },
+        {
+          "prompt": "Which factor proves identity beyond just a password?",
+          "tunnels": [
+            "MFA Token",
+            "Public Wi-Fi",
+            "Plaintext Hint",
+            "Shared Login"
+          ],
+          "correct": 0
+        }
+      ]
+    }
+  ],
+  "folders": [
+    {
+      "id": "quiz_rbac_101",
+      "title": "RBAC Tunnels",
+      "status": "PUBLISHED",
+      "questions": [
+        {
+          "id": "q_0",
+          "prompt": "Which principle grants users only the minimum permissions needed?",
+          "options": [
+            "Least Privilege",
+            "Open Access",
+            "Root Sharing"
+          ],
+          "tunnels": [
+            "Least Privilege",
+            "Open Access",
+            "Root Sharing"
+          ],
+          "correctIndex": 0,
+          "correct": 0
+        },
+        {
+          "id": "q_1",
+          "prompt": "In RBAC, permissions are assigned directly to what?",
+          "options": [
+            "IP Addresses",
+            "Roles",
+            "Browser Cookies",
+            "Passwords"
+          ],
+          "tunnels": [
+            "IP Addresses",
+            "Roles",
+            "Browser Cookies",
+            "Passwords"
+          ],
+          "correctIndex": 1,
+          "correct": 1
+        },
+        {
+          "id": "q_2",
+          "prompt": "Who approves DRAFT courses before students can run them?",
+          "options": [
+            "Guest",
+            "Student",
+            "Admin"
+          ],
+          "tunnels": [
+            "Guest",
+            "Student",
+            "Admin"
+          ],
+          "correctIndex": 2,
+          "correct": 2
+        }
+      ]
+    },
+    {
+      "id": "quiz_zerotrust_102",
+      "title": "Zero-Trust Caverns",
+      "status": "PUBLISHED",
+      "questions": [
+        {
+          "id": "q_0",
+          "prompt": "What is the core motto of Zero-Trust Architecture?",
+          "options": [
+            "Trust Once",
+            "Never Trust, Always Verify",
+            "Perimeter Only"
+          ],
+          "tunnels": [
+            "Trust Once",
+            "Never Trust, Always Verify",
+            "Perimeter Only"
+          ],
+          "correctIndex": 1,
+          "correct": 1
+        },
+        {
+          "id": "q_1",
+          "prompt": "Which factor proves identity beyond just a password?",
+          "options": [
+            "MFA Token",
+            "Public Wi-Fi",
+            "Plaintext Hint",
+            "Shared Login"
+          ],
+          "tunnels": [
+            "MFA Token",
+            "Public Wi-Fi",
+            "Plaintext Hint",
+            "Shared Login"
+          ],
+          "correctIndex": 0,
+          "correct": 0
+        }
+      ]
+    }
+  ],
+  "auditLog": [
+    {
+      "time": "17:08:04",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "Zero-Trust Caverns",
+      "decision": "ALLOW",
+      "reason": "Finished all 2 questions (Score: 200)"
+    },
+    {
+      "time": "17:08:04",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "MFA Token",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "17:07:59",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "Never Trust, Always Verify",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "17:07:46",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "16:46:29",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "16:35:38",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "16:29:14",
+      "actor": "chris",
+      "role": "Student",
+      "action": "ACCOUNT_CREATE",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Created new account"
+    },
+    {
+      "time": "16:06:40",
+      "actor": "system",
+      "role": "Admin",
+      "action": "SYSTEM_INIT",
+      "target": "PathRunner LMS",
+      "decision": "ALLOW",
+      "reason": "Initialized default courses & RBAC roles"
+    }
+  ]
+}
