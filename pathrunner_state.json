@@ -213,6 +213,186 @@
   ],
   "auditLog": [
     {
+      "time": "02:21:04",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "02:20:03",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "02:19:05",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "02:18:08",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "02:17:17",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "02:16:29",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SHOCK",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Electrocuted by High-Voltage Coil"
+    },
+    {
+      "time": "02:15:45",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "02:15:04",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SHOCK",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Electrocuted by High-Voltage Coil"
+    },
+    {
+      "time": "02:14:28",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "02:13:52",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "02:13:23",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FLAME",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Incinerated by Cavern Flamethrower"
+    },
+    {
+      "time": "02:12:55",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SPIKES",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Impaled by Iron Spike Trap"
+    },
+    {
+      "time": "02:12:31",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "02:00:52",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "01:10:55",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "C: Root Sharing",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "01:10:40",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "C: Root Sharing",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "01:10:24",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SPIKES",
+      "target": "C: Root Sharing",
+      "decision": "DENY",
+      "reason": "Impaled by Iron Spike Trap"
+    },
+    {
+      "time": "01:10:09",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FLAME",
+      "target": "C: Root Sharing",
+      "decision": "DENY",
+      "reason": "Incinerated by Cavern Flamethrower"
+    },
+    {
+      "time": "01:09:54",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_BOULDER",
+      "target": "C: Root Sharing",
+      "decision": "DENY",
+      "reason": "Crushed by Rolling Boulder"
+    },
+    {
+      "time": "01:09:35",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
       "time": "18:00:19",
       "actor": "chris",
       "role": "Student",
