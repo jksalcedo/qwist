@@ -9,16 +9,14 @@ SAMPLE_PLACEHOLDERS = ["ECB Mode", "AES-GCM", "CBC Mode", "CTR Mode"]
 
 
 def build_rbac_view(app_state: dict, navigate):
-    users = app_state.setdefault("users", [])
-    if not app_state.get("currentUserId") and users:
-        app_state["currentUserId"] = users[0]["id"]
+    app_state.setdefault("users", [])
 
     quizzes = app_state.setdefault("quizzes", [])
     if not quizzes:
         quizzes.extend(store.get_default_state()["quizzes"])
 
     actor_dot = ft.Container(width=10, height=10, border_radius=5, bgcolor="#f59e0b")
-    actor_badge = ft.Text("Explorer • Teacher", size=12, weight=ft.FontWeight.W_600, color="#1a1614")
+    actor_badge = ft.Text("Guest • No User", size=12, weight=ft.FontWeight.W_600, color="#1a1614")
     actor_pill = ft.Container(
         content=ft.Row([actor_dot, actor_badge], spacing=8, tight=True),
         bgcolor="#ffffff",
@@ -107,12 +105,21 @@ def build_rbac_view(app_state: dict, navigate):
 
     def refresh_top_and_roles():
         user_list = app_state.get("users") or []
-        actor = store.get_current_user(app_state) or (user_list[0] if user_list else None)
+        actor = store.get_current_user(app_state)
         if actor:
             actor_dot.bgcolor = actor.get("dinoColor", "#f59e0b")
             actor_badge.value = f"{actor.get('name')} • {actor.get('role')}"
+        else:
+            actor_dot.bgcolor = "#a1a1aa"
+            actor_badge.value = "Guest • No User"
 
         role_buttons_row.controls.clear()
+        if not user_list:
+            role_buttons_row.controls.append(
+                ft.Text("No users created yet. Create an account on the login screen.", size=12, color="#71717a")
+            )
+            return
+
         for u in user_list:
             is_selected = app_state.get("currentUserId") == u.get("id")
 
@@ -174,8 +181,7 @@ def build_rbac_view(app_state: dict, navigate):
 
     def refresh_catalog():
         course_list = app_state.get("quizzes") or []
-        user_list = app_state.get("users") or []
-        actor = store.get_current_user(app_state) or (user_list[0] if user_list else {"name": "system"})
+        actor = store.get_current_user(app_state) or {"name": "Guest"}
         admin_allowed = can_approve_quiz()
 
         existing_courses_chips.controls.clear()
@@ -382,8 +388,7 @@ def build_rbac_view(app_state: dict, navigate):
             )
 
     def handle_save_question(e):
-        user_list = app_state.get("users") or []
-        actor = store.get_current_user(app_state) or (user_list[0] if user_list else {"role": "Guest", "name": "Guest"})
+        actor = store.get_current_user(app_state) or {"role": "Guest", "name": "Guest"}
 
         if not can_write_quiz():
             store.record_audit(

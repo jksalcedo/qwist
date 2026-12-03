@@ -5,8 +5,8 @@ from views.menu_view import build_menu_view
 from views.game_view import build_game_view
 from views.studio_view import build_studio_view
 from views.teacher_view import build_teacher_view
-from views.rbac_view import build_rbac_view
-from views.audit_view import build_audit_view
+from app.views.rbac_view import build_rbac_view
+from app.views.audit_view import build_audit_view
 
 
 def main(page: ft.Page):
