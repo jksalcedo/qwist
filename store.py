@@ -70,40 +70,7 @@ def get_default_state() -> dict:
         "activeFolderId": "quiz_rbac_101",
         "highScore": 0,
         "lastScore": 0,
-        "users": [
-            {
-                "id": "u_student",
-                "name": "Maya",
-                "role": "Student",
-                "password": "123",
-                "dinoColor": "#10b981",
-                "scarfColor": "#ef4444",
-            },
-            {
-                "id": "u_teacher",
-                "name": "Cruz",
-                "role": "Teacher",
-                "password": "123",
-                "dinoColor": "#f59e0b",
-                "scarfColor": "#2563eb",
-            },
-            {
-                "id": "u_admin",
-                "name": "Reyes",
-                "role": "Admin",
-                "password": "123",
-                "dinoColor": "#8b5cf6",
-                "scarfColor": "#facc15",
-            },
-            {
-                "id": "u_auditor",
-                "name": "Alex",
-                "role": "Auditor",
-                "password": "123",
-                "dinoColor": "#06b6d4",
-                "scarfColor": "#f97316",
-            },
-        ],
+        "users": [],
         "quizzes": quizzes,
         "folders": [
             {
