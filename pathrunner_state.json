@@ -213,6 +213,339 @@
   ],
   "auditLog": [
     {
+      "time": "18:00:19",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SAW",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Sliced by Pendulum Guillotine Blade"
+    },
+    {
+      "time": "18:00:03",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SAW",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Sliced by Pendulum Guillotine Blade"
+    },
+    {
+      "time": "17:59:46",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SHOCK",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Electrocuted by High-Voltage Coil"
+    },
+    {
+      "time": "17:59:31",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "17:59:14",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_BOULDER",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Crushed by Rolling Boulder"
+    },
+    {
+      "time": "17:58:55",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SHOCK",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Electrocuted by High-Voltage Coil"
+    },
+    {
+      "time": "17:58:39",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "17:58:23",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "17:58:06",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SAW",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Sliced by Pendulum Guillotine Blade"
+    },
+    {
+      "time": "17:57:47",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "17:57:31",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_DARTS",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Pierced by Poison Dart Volley"
+    },
+    {
+      "time": "17:57:16",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "17:57:00",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FLAME",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Incinerated by Cavern Flamethrower"
+    },
+    {
+      "time": "17:56:43",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SAW",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Sliced by Pendulum Guillotine Blade"
+    },
+    {
+      "time": "17:56:26",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "17:56:09",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "17:55:51",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SPIKES",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Impaled by Iron Spike Trap"
+    },
+    {
+      "time": "17:55:33",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "17:55:17",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "17:55:00",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SPIKES",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Impaled by Iron Spike Trap"
+    },
+    {
+      "time": "17:54:42",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "17:54:25",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "17:54:08",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "17:53:52",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SHOCK",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Electrocuted by High-Voltage Coil"
+    },
+    {
+      "time": "17:53:36",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "17:53:19",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "17:50:53",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "17:48:17",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "17:43:18",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SAW",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Sliced by Pendulum Guillotine Blade"
+    },
+    {
+      "time": "17:43:00",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "17:42:41",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "17:42:24",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_DARTS",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Pierced by Poison Dart Volley"
+    },
+    {
+      "time": "17:42:07",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "17:41:48",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "17:40:40",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "C: Root Sharing",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "17:40:32",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "17:40:14",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
       "time": "17:18:13",
       "actor": "chris",
       "role": "Student",

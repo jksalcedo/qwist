@@ -1,10 +1,10 @@
 import flet as ft
 import store
-from views.login_view import build_login_view
-from views.menu_view import build_menu_view
-from views.game_view import build_game_view
-from views.studio_view import build_studio_view
-from views.teacher_view import build_teacher_view
+from app.views.login_view import build_login_view
+from app.views.menu_view import build_menu_view
+from app.views.game_view import build_game_view
+from app.views.studio_view import build_studio_view
+from app.views.teacher_view import build_teacher_view
 from app.views.rbac_view import build_rbac_view
 from app.views.audit_view import build_audit_view
 
