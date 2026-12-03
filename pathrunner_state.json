@@ -3,7 +3,7 @@
   "activeQuizId": "quiz_zerotrust_102",
   "activeFolderId": "quiz_zerotrust_102",
   "highScore": 200,
-  "lastScore": 200,
+  "lastScore": 100,
   "users": [
     {
       "id": "u_student",
@@ -212,6 +212,69 @@
     }
   ],
   "auditLog": [
+    {
+      "time": "15:45:07",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "Zero-Trust Caverns",
+      "decision": "ALLOW",
+      "reason": "Finished all 2 questions (Score: 100)"
+    },
+    {
+      "time": "15:45:07",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "MFA Token",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "15:45:07",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "Public Wi-Fi",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "15:45:05",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "Plaintext Hint",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "15:45:05",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_DARTS",
+      "target": "Plaintext Hint",
+      "decision": "DENY",
+      "reason": "Pierced by Poison Dart Volley"
+    },
+    {
+      "time": "15:44:37",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "Never Trust, Always Verify",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "15:44:29",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
     {
       "time": "17:08:04",
       "actor": "chris",
