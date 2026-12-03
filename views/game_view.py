@@ -1,6 +1,6 @@
 import asyncio
 import math
-import random
+import secrets
 import flet as ft
 import flet.canvas as cv
 import store
@@ -40,7 +40,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
 
     active_quiz = store.get_active_quiz(app_state)
     questions = active_quiz.get("questions") or []
-    seed = random.randint(1337, 99999)
+    seed = 1337 + secrets.randbelow(99999 - 1337 + 1)
     mounted = False
 
     run_state = {
@@ -336,7 +336,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 res_best.value = f"{app_state.get('highScore', 0)} pts"
                 results_modal.visible = True
         else:
-            trap_type = random.choice(TRAP_TYPES)
+            trap_type = secrets.choice(TRAP_TYPES)
             trap_desc = TRAP_LABELS.get(trap_type, "Triggered cavern trap")
             run_state["hearts"] = max(0, run_state["hearts"] - 1)
             run_state["trap_deaths"] += 1
