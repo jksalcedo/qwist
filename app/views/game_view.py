@@ -58,11 +58,11 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         "trap_deaths": 0,
         "finished": False,
         "running": True,
-        "locked_lane": 0,  # discrete locked tunnel index (0 = top)
-        "slowmo_timer": 0.0,  # 3.0s forward-movement slow-mo when near tunnels
+        "locked_lane": 0,
+        "slowmo_timer": 0.0,
         "slowmo_triggered_for_stage": False,
         "resolving_stage": False,
-        "status_msg": "Up / Down locks tunnel • 3s slow-mo near tunnels • Enter / Dig commits",
+        "status_msg": "Up / Down steers tunnel • 3s slow-mo near tunnels • Enter / Dig commits",
         "status_kind": "info",
     }
 
@@ -75,16 +75,40 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         return tunnel_x, tunnel_w
 
     def get_start_x(w: float) -> float:
-        return min(210.0, max(150.0, w * 0.20))
+        return min(230.0, max(160.0, w * 0.22))
 
     worm = {
         "x": get_start_x(canvas_width["w"]),
         "y": 320.0,
+        "vy": 0.0,
         "target_y": 320.0,
+        "visual_y": 320.0,
         "crawl_phase": 0.0,
         "mode": "DIGGING",  # DIGGING | FINISHED
-        "path": [],  # list of (x, y) points recorded as the head digs forward
+        # Recorded tracer points (x, y) or None to break strokes between stages/resets
+        "path": [],
     }
+
+    def get_worm_head_pos():
+        phase = worm["crawl_phase"]
+        vy_base = worm["visual_y"]
+        head_bob = math.sin(phase * 1.6) * 4.0
+        head_thrust = math.cos(phase) * 4.5
+        return worm["x"] + head_thrust, vy_base + head_bob
+
+    def get_worm_tail_pos():
+        head_x, head_y = get_worm_head_pos()
+        stretch = 1.0 + 0.22 * math.sin(worm["crawl_phase"])
+        num_segments = 11
+        seg_spacing = 12.5 * stretch
+        dist = num_segments * seg_spacing
+        tail_x = head_x - dist
+        tail_y = worm["visual_y"] + math.sin(worm["crawl_phase"] - dist * 0.06) * (11.0 * stretch)
+        return tail_x, tail_y
+
+    def append_trail_break():
+        if worm["path"] and worm["path"][-1] is not None:
+            worm["path"].append(None)
 
     def leave_view(target: str):
         run_state["running"] = False
@@ -95,7 +119,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         return x - math.floor(x)
 
     def get_lane_y(lane_idx: int, total_lanes: int) -> float:
-        top_y = max(230.0, canvas_height["h"] * 0.42)
+        top_y = max(235.0, canvas_height["h"] * 0.44)
         bottom_y = min(canvas_height["h"] - 115.0, canvas_height["h"] * 0.80)
         if total_lanes <= 1:
             return (top_y + bottom_y) * 0.5
@@ -248,14 +272,21 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         letter = LETTERS[run_state["locked_lane"]] if run_state["locked_lane"] < len(LETTERS) else str(run_state["locked_lane"] + 1)
         locked_badge_text.value = f"Locked: Tunnel {letter}"
 
-    def reset_worm_for_stage():
+    def reset_worm_for_stage(preserve_trail: bool = True):
+        if preserve_trail:
+            append_trail_break()
+        else:
+            worm["path"] = []
         start_x = get_start_x(canvas_width["w"])
         total_lanes = get_tunnel_count_for_stage(run_state["stage_idx"])
         start_y = get_lane_y(run_state["locked_lane"], total_lanes)
         worm["x"] = start_x
         worm["y"] = start_y
+        worm["vy"] = 0.0
         worm["target_y"] = start_y
-        worm["path"] = [(start_x, start_y)]
+        worm["visual_y"] = start_y
+        tail_x, tail_y = get_worm_tail_pos()
+        worm["path"].append((tail_x, tail_y))
         run_state["slowmo_timer"] = 0.0
         run_state["slowmo_triggered_for_stage"] = False
 
@@ -274,20 +305,21 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         sync_worm_target()
 
     def lock_step(delta: int):
-        """Move 1 tunnel lane up (-1) or down (+1) and lock there until clicked again."""
         if run_state["finished"] or run_state["total_questions"] == 0:
             return
         total_lanes = get_tunnel_count_for_stage(run_state["stage_idx"])
         next_lane = max(0, min(total_lanes - 1, run_state["locked_lane"] + delta))
         run_state["locked_lane"] = next_lane
         sync_worm_target()
+        direction_sign = -1.0 if delta < 0 else 1.0
+        worm["vy"] += direction_sign * 48.0
 
         q_obj = questions[run_state["stage_idx"]]
         tunnels = q_obj.get("tunnels") or q_obj.get("options") or []
         letter = LETTERS[next_lane] if next_lane < len(LETTERS) else str(next_lane + 1)
         label = tunnels[next_lane] if 0 <= next_lane < len(tunnels) else f"Tunnel {letter}"
         direction = "UP" if delta < 0 else "DOWN"
-        set_toast(f"Locked {direction} -> Tunnel {letter}: {label}", "info")
+        set_toast(f"Steering {direction} -> Tunnel {letter}: {label}", "info")
 
         refresh_hud()
         if mounted:
@@ -315,7 +347,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                     f"{current_user.get('role')} lacks quiz:play",
                 )
                 set_toast(f"{current_user.get('role')} lacks quiz:play permission!", "err")
-                reset_worm_for_stage()
+                reset_worm_for_stage(preserve_trail=True)
                 refresh_hud()
                 if mounted:
                     page.update()
@@ -330,7 +362,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                     f"Quiz status is {active_quiz.get('status')}",
                 )
                 set_toast(f"\"{active_quiz.get('title')}\" is {active_quiz.get('status')} — needs Admin approval!", "err")
-                reset_worm_for_stage()
+                reset_worm_for_stage(preserve_trail=True)
                 refresh_hud()
                 if mounted:
                     page.update()
@@ -366,6 +398,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 )
 
                 if run_state["stage_idx"] >= run_state["total_questions"]:
+                    append_trail_break()
                     worm["mode"] = "FINISHED"
                     run_state["finished"] = True
                     store.record_audit(
@@ -387,7 +420,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                     res_best.value = f"{app_state.get('highScore', 0)} pts"
                     results_modal.visible = True
                 else:
-                    reset_worm_for_stage()
+                    reset_worm_for_stage(preserve_trail=True)
             else:
                 trap_type = secrets.choice(TRAP_TYPES)
                 trap_desc = TRAP_LABELS.get(trap_type, "Triggered underground trap")
@@ -405,7 +438,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                     run_state["score"] = 0
                 store.save_state(app_state)
                 set_toast(f"{trap_desc}!", "err")
-                reset_worm_for_stage()
+                reset_worm_for_stage(preserve_trail=True)
 
             refresh_hud()
             if mounted:
@@ -425,22 +458,76 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         run_state["resolving_stage"] = False
         worm["mode"] = "DIGGING"
         results_modal.visible = False
-        reset_worm_for_stage()
-        set_toast("Up / Down locks tunnel • 3s slow-mo near tunnels • Enter / Dig commits", "info")
+        reset_worm_for_stage(preserve_trail=False)
+        set_toast("Up / Down steers tunnel • 3s slow-mo near tunnels • Enter / Dig commits", "info")
         refresh_hud()
         if mounted:
             page.update()
 
     def worm_wave_y(base_y: float, phase: float, dist_from_head: float, stretch_factor: float) -> float:
-        """Exaggerated sinusoidal crawl wave along the worm's long body."""
-        amp = 13.5 * stretch_factor
-        return base_y + math.sin(phase - dist_from_head * 0.055) * amp
+        amp = 11.0 * stretch_factor
+        return base_y + math.sin(phase - dist_from_head * 0.06) * amp
+
+    def build_trail_path_shapes(tail_x: float, tail_y: float, burrow_dark: str, burrow_edge: str):
+        """Build cv.Path elements behind the worm's tail as a burrowed tracer."""
+        trail_shapes = []
+        strokes = []
+        current = []
+
+        for item in worm["path"]:
+            if item is None:
+                if len(current) >= 2:
+                    strokes.append(current)
+                current = []
+            else:
+                px, py = item
+                # Only keep trail points behind the worm's tail so it trails *after* the worm passes
+                if px <= tail_x + 2.0:
+                    current.append((px, py))
+
+        if current:
+            current.append((tail_x, tail_y))
+            if len(current) >= 2:
+                strokes.append(current)
+
+        for pts in strokes:
+            elements = [cv.Path.MoveTo(pts[0][0], pts[0][1])]
+            for px, py in pts[1:]:
+                elements.append(cv.Path.LineTo(px, py))
+
+            # Subtle dark outer soil rim
+            trail_shapes.append(
+                cv.Path(
+                    elements=elements,
+                    paint=ft.Paint(
+                        color=burrow_edge,
+                        stroke_width=20.0,
+                        stroke_cap=ft.StrokeCap.ROUND,
+                        stroke_join=ft.StrokeJoin.ROUND,
+                        style=ft.PaintingStyle.STROKE,
+                    ),
+                )
+            )
+            # Main dark burrowed tunnel tracer
+            trail_shapes.append(
+                cv.Path(
+                    elements=elements,
+                    paint=ft.Paint(
+                        color=burrow_dark,
+                        stroke_width=15.0,
+                        stroke_cap=ft.StrokeCap.ROUND,
+                        stroke_join=ft.StrokeJoin.ROUND,
+                        style=ft.PaintingStyle.STROKE,
+                    ),
+                )
+            )
+
+        return trail_shapes
 
     def render_canvas_shapes():
         w = canvas_width["w"]
         h = canvas_height["h"]
-        hx = worm["x"]
-        hy = worm["y"]
+        hy = worm["visual_y"]
         phase = worm["crawl_phase"]
 
         total_lanes = get_tunnel_count_for_stage(run_state["stage_idx"])
@@ -448,72 +535,47 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         tunnels = q_obj.get("tunnels") or q_obj.get("options") or []
         lane_count = max(len(tunnels), total_lanes)
 
-        # Exaggerated accordion stretch during each crawl cycle
         stretch = 1.0 + 0.22 * math.sin(phase)
-        head_bob = math.sin(phase * 1.5) * 5.0
-        head_thrust = math.cos(phase) * 4.5
-        head_x = hx + head_thrust
-        head_y = hy + head_bob
+        head_x, head_y = get_worm_head_pos()
+        tail_x, tail_y = get_worm_tail_pos()
+
+        grass_top = "#8ec74b"
+        topsoil_band = "#5b3a24"
+        subsoil_main = "#784c2e"
+        subsoil_deep = "#613c23"
+        burrow_dark = "#442715"
+        burrow_edge = "#2f190c"
 
         body_main = "#e57368"
         body_shade = "#c8564b"
         body_outline = "#7a2c26"
 
-        # Excavated underground tunnel trail colors (like image_02a3b3.jpg)
-        burrow_wall = "#9a6540"
-        burrow_cavity = "#432410"
+        horizon_y = max(145.0, min(195.0, h * 0.28))
 
         shapes = [
-            # Underground soil backdrop
-            cv.Rect(0, 0, w, h, paint=ft.Paint(color="#7c4d2b")),
-            # Deeper subsoil band
-            cv.Rect(0, h * 0.55, w, h * 0.45, paint=ft.Paint(color="#633b1f")),
+            cv.Rect(0, horizon_y, w, h - horizon_y, paint=ft.Paint(color=subsoil_main)),
+            cv.Rect(0, horizon_y + (h - horizon_y) * 0.45, w, (h - horizon_y) * 0.55, paint=ft.Paint(color=subsoil_deep)),
+            cv.Rect(0, 0, w, horizon_y - 24.0, paint=ft.Paint(color=grass_top)),
+            cv.Rect(0, horizon_y - 24.0, w, 24.0, paint=ft.Paint(color=topsoil_band)),
         ]
 
-        # Subtle soil pebbles
-        for i in range(18):
+        # Soil granules & pebbles
+        for i in range(28):
             px = hash1(i * 3.1) * max(100.0, w - 40.0) + 20.0
-            py = 200.0 + hash1(i * 7.7) * max(160.0, h - 260.0)
+            py = (horizon_y + 18.0) + hash1(i * 7.7) * max(120.0, h - horizon_y - 60.0)
             shapes.append(
-                cv.Circle(px, py, 2.5 + hash1(i * 11.3) * 3.0, paint=ft.Paint(color="#4a2b15"))
+                cv.Circle(px, py, 2.0 + hash1(i * 11.3) * 3.2, paint=ft.Paint(color="#472915"))
             )
 
-        # Dug-out tunnel trail appearing AFTER the worm's head along its actual path
-        trail_pts = [ft.Offset(px, py) for (px, py) in worm["path"] if px <= head_x + 4.0]
-        if len(trail_pts) >= 2:
-            # Outer carved tunnel wall in the dirt
-            shapes.append(
-                cv.Path(
-                    trail_pts,
-                    paint=ft.Paint(
-                        color=burrow_wall,
-                        stroke_width=32.0,
-                        stroke_cap=ft.StrokeCap.ROUND,
-                        stroke_join=ft.StrokeJoin.ROUND,
-                        style=ft.PaintingStyle.STROKE,
-                    ),
-                )
-            )
-            # Inner dark excavated tunnel cavity
-            shapes.append(
-                cv.Path(
-                    trail_pts,
-                    paint=ft.Paint(
-                        color=burrow_cavity,
-                        stroke_width=25.0,
-                        stroke_cap=ft.StrokeCap.ROUND,
-                        stroke_join=ft.StrokeJoin.ROUND,
-                        style=ft.PaintingStyle.STROKE,
-                    ),
-                )
-            )
+        # Burrowed tracer trail behind the worm's tail
+        shapes.extend(build_trail_path_shapes(tail_x, tail_y, burrow_dark, burrow_edge))
 
         # Slow-mo indicator above the worm
         if run_state["slowmo_timer"] > 0.0:
             shapes.append(
                 cv.Text(
                     max(20.0, head_x - 42.0),
-                    max(165.0, head_y - 44.0),
+                    max(horizon_y + 12.0, head_y - 44.0),
                     f"SLOW-MO {run_state['slowmo_timer']:.1f}s",
                     style=ft.TextStyle(
                         size=12,
@@ -568,19 +630,19 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 )
             )
 
-        # Long segmented cartoon worm (tail -> neck -> head)
+        # Segmented burrowing worm (tail -> neck -> head)
         num_segments = 11
-        seg_spacing = 13.5 * stretch
+        seg_spacing = 12.5 * stretch
         segment_points = []
         for i in range(num_segments, 0, -1):
             dist = i * seg_spacing
-            sx = head_x - dist
+            bunch_x = math.sin(phase - i * 0.65) * 2.2
+            sx = head_x - dist + bunch_x
             sy = worm_wave_y(hy, phase, dist, stretch)
-            taper = 0.58 + 0.42 * (i / num_segments)
-            rad = 12.5 * taper
+            taper = 0.56 + 0.44 * (i / num_segments)
+            rad = 12.0 * taper
             segment_points.append((sx, sy, rad, i))
 
-        # Draw body segments from tail to neck
         for sx, sy, rad, _ in segment_points:
             shapes.append(cv.Circle(sx, sy, rad, paint=ft.Paint(color=body_main)))
             shapes.append(
@@ -612,9 +674,9 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 )
             )
 
-        # Head digging animation: snout stretch & active wiggle
-        head_rx = 16.5 + 2.2 * math.sin(phase * 2.0)
-        head_ry = 14.5 - 1.2 * math.sin(phase * 2.0)
+        # Burrowing head
+        head_rx = 16.5 + 2.5 * math.sin(phase * 2.0)
+        head_ry = 14.0 - 1.3 * math.sin(phase * 2.0)
         shapes.append(
             cv.Oval(
                 head_x - head_rx,
@@ -677,6 +739,9 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         worm["x"] = min(worm["x"], get_tunnel_geometry(canvas_width["w"])[0] - 24.0)
         sync_worm_target()
         worm["y"] = worm["target_y"]
+        worm["visual_y"] = worm["target_y"]
+        worm["vy"] = 0.0
+        reset_worm_for_stage(preserve_trail=False)
         render_canvas_shapes()
         page.update()
 
@@ -697,14 +762,13 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         target_fps = 60.0
         dt = 1.0 / target_fps
         refresh_hud()
-        reset_worm_for_stage()
+        reset_worm_for_stage(preserve_trail=False)
         while run_state["running"] and mounted:
             if worm["mode"] != "FINISHED" and not run_state["finished"]:
                 w = canvas_width["w"]
                 tunnel_x, _ = get_tunnel_geometry(w)
                 dist_to_tunnels = tunnel_x - (worm["x"] + 18.0)
 
-                # Start 3-second forward slow-mo once worm gets close to the tunnels
                 if (
                     run_state["total_questions"] > 0
                     and not run_state["slowmo_triggered_for_stage"]
@@ -716,23 +780,31 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 forward_speed = 135.0
                 if run_state["slowmo_timer"] > 0.0:
                     run_state["slowmo_timer"] = max(0.0, run_state["slowmo_timer"] - dt)
-                    forward_speed = 32.0  # slow-mo forward movement for 3 seconds
+                    forward_speed = 32.0
 
                 worm["x"] += forward_speed * dt
-                worm["crawl_phase"] += dt * (7.5 if run_state["slowmo_timer"] > 0.0 else 18.5)
+                worm["crawl_phase"] += dt * (8.0 if run_state["slowmo_timer"] > 0.0 else 19.0)
 
-                # Up/Down lane locking stays full speed at all times
-                diff = worm["target_y"] - worm["y"]
-                if abs(diff) < 1.0:
-                    worm["y"] = worm["target_y"]
+                dy = worm["target_y"] - worm["y"]
+                spring_k = 54.0
+                damping = 13.5
+                accel_y = dy * spring_k - worm["vy"] * damping
+                worm["vy"] += accel_y * dt
+                worm["y"] += worm["vy"] * dt
+
+                steering_wiggle = min(1.0, abs(dy) / 40.0) * math.sin(worm["crawl_phase"] * 1.35) * 9.0
+                worm["visual_y"] = worm["y"] + steering_wiggle
+
+                # Record where the worm's tail has passed so the trail only appears behind it
+                tail_x, tail_y = get_worm_tail_pos()
+                last_pt = worm["path"][-1] if worm["path"] else None
+                if last_pt is None:
+                    worm["path"].append((tail_x, tail_y))
                 else:
-                    worm["y"] += diff * min(1.0, dt * 18.0)
+                    last_x, last_y = last_pt
+                    if math.hypot(tail_x - last_x, tail_y - last_y) >= 3.5:
+                        worm["path"].append((tail_x, tail_y))
 
-                # Record dug tunnel path after the head
-                if not worm["path"] or math.hypot(worm["x"] - worm["path"][-1][0], worm["y"] - worm["path"][-1][1]) >= 8.0:
-                    worm["path"].append((worm["x"], worm["y"]))
-
-                # If worm reaches the tunnel mouth, enter locked tunnel automatically
                 if run_state["total_questions"] > 0 and (worm["x"] + 18.0) >= tunnel_x:
                     confirm_locked_tunnel()
 
@@ -742,14 +814,13 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
             await asyncio.sleep(dt)
 
     refresh_hud()
-    reset_worm_for_stage()
+    reset_worm_for_stage(preserve_trail=False)
     render_canvas_shapes()
     mounted = True
     page.run_task(game_loop)
 
     hud_overlay = ft.Column(
         [
-            # Top bar
             ft.Row(
                 [
                     ft.Row(
@@ -788,7 +859,6 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                 wrap=True,
             ),
-            # Question card only (choices live inside the tunnels)
             ft.Container(
                 content=ft.Column(
                     [
@@ -806,7 +876,6 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 width=680,
             ),
             ft.Container(expand=True),
-            # Bottom controls + toast
             ft.Column(
                 [
                     toast_pill,
