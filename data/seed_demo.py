@@ -250,7 +250,6 @@ def seed_demo(conn) -> list[dict]:
         {
             "username": user["username"],
             "role": user["role"],
-            "password": DEMO_PASSWORD[user["role"]],
         }
         for user in DEMO_USERS
     ]
@@ -263,9 +262,9 @@ def main() -> None:
     if not credentials:
         print("Database already contains users; seed skipped.")
         return
-    print("Seeded fictional demo data. Demo credentials:")
+    print("Seeded fictional demo data. Users:")
     for item in credentials:
-        print(f"  {item['role']:<8} {item['username']:<15} {item['password']}")
+        print(f"  {item['role']:<8} {item['username']:<15}")
 
 
 if __name__ == "__main__":

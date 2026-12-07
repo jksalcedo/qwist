@@ -71,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 for item in credentials:
                     print(
-                        f"{item['role']:<8} {item['username']:<15} {item['password']}"
+                        f"{item['role']:<8} {item['username']:<15}"
                     )
             return 0
         if args.command == "verify-chain":
