@@ -297,6 +297,23 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
 
     game_canvas = cv.Canvas(shapes=[], expand=True)
 
+    def update_hud_controls():
+        if not mounted:
+            return
+        for ctrl in (
+            score_text,
+            quiz_meta_text,
+            question_text,
+            locked_badge_text,
+            toast_text,
+            toast_pill,
+            results_modal,
+        ):
+            try:
+                ctrl.update()
+            except Exception:
+                pass
+
     def set_toast(msg: str, kind: str = "info"):
         run_state["status_msg"] = msg
         run_state["status_kind"] = kind
@@ -331,6 +348,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         worm["target_y"] = start_y
         worm["visual_y"] = start_y
         worm["mouth_open"] = False
+        worm["mode"] = "DIGGING"
         worm["trail"] = []
         run_state["slowmo_timer"] = 0.0
         run_state["slowmo_triggered_for_stage"] = False
@@ -356,18 +374,14 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         next_lane = max(0, min(total_lanes - 1, run_state["locked_lane"] + delta))
         run_state["locked_lane"] = next_lane
         sync_worm_target()
-
         refresh_hud()
-        if mounted:
-            page.update()
+        update_hud_controls()
 
     def start_dig_speedup():
         if run_state["finished"] or run_state["total_questions"] == 0 or run_state["dig_boost"]:
             return
         run_state["dig_boost"] = True
         run_state["slowmo_timer"] = 0.0
-        if mounted:
-            page.update()
 
     def finish_quiz():
         worm["mode"] = "FINISHED"
@@ -422,8 +436,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 set_toast(f"{current_user.get('role')} lacks quiz:play permission!", "err")
                 advance_stage_or_finish()
                 refresh_hud()
-                if mounted:
-                    page.update()
+                update_hud_controls()
                 return
 
             if active_quiz.get("status") != "PUBLISHED":
@@ -437,8 +450,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 set_toast(f"\"{active_quiz.get('title')}\" is {active_quiz.get('status')} — needs Admin approval!", "err")
                 advance_stage_or_finish()
                 refresh_hud()
-                if mounted:
-                    page.update()
+                update_hud_controls()
                 return
 
             if run_state["stage_idx"] >= run_state["total_questions"]:
@@ -465,7 +477,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                     f"+100 PTS (Score: {run_state['score']})",
                 )
                 store.save_state(app_state)
-                set_toast(f"Ate apple & dug tunnel {letter}! +100 pts ({label})", "ok")
+                set_toast(f" {letter}! +100 ({label})", "ok")
             else:
                 store.record_audit(
                     app_state,
@@ -475,12 +487,11 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                     f"Incorrect tunnel choice {letter} (no retake)",
                 )
                 store.save_state(app_state)
-                set_toast(f"Tunnel {letter} ({label}) wasn't the answer — no retake.", "err")
+                set_toast(f"Wrong answer ({letter}: {label})", "err")
 
             advance_stage_or_finish()
             refresh_hud()
-            if mounted:
-                page.update()
+            update_hud_controls()
         finally:
             run_state["resolving_stage"] = False
 
@@ -881,7 +892,10 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
 
             render_canvas_shapes()
             if mounted:
-                game_canvas.update()
+                try:
+                    game_canvas.update()
+                except Exception:
+                    pass
             await asyncio.sleep(dt)
 
     refresh_hud()
