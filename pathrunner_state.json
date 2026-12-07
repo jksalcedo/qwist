@@ -1103,7 +1103,6 @@
       "action": "TUNNEL_CLEAR",
       "target": "A: Least Privilege",
       "decision": "ALLOW",
-<<<<<<< HEAD
       "reason": "+100 PTS (Score: 100)"
     },
     {
@@ -1113,8 +1112,6 @@
       "action": "LOGIN",
       "target": "chris (Student)",
       "decision": "ALLOW",
-=======
->>>>>>> 7c098bc3c58e0ee1e5e6a3c69c14610d52969ebb
       "reason": "Logged in"
     }
   ]
