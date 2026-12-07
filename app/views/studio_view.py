@@ -123,7 +123,7 @@ def build_studio_view(app_state: dict, navigate):
         label="Number of Tunnels",
         value="3",
         bgcolor="#ffffff",
-        color="#1a1614",
+        color="#000000",
         width=190,
         options=[
             ft.dropdown.Option("2", "2 Tunnels (A-B)"),
@@ -597,7 +597,7 @@ def build_studio_view(app_state: dict, navigate):
 
     root_container = ft.Container(
         content=ft.Container(content=body_col, width=780),
-        bgcolor="#f2b082",
+        bgcolor="#ffffff",
         expand=True,
         padding=20,
         alignment=ft.Alignment.TOP_CENTER,
