@@ -1,5 +1,5 @@
 {
-  "currentUserId": "u_1796200154755",
+  "currentUserId": "u_1796381310744",
   "activeQuizId": "quiz_rbac_101",
   "activeFolderId": "quiz_rbac_101",
   "highScore": 200,
@@ -42,6 +42,14 @@
       "name": "chris",
       "role": "Student",
       "password": "chris",
+      "dinoColor": "#10b981",
+      "scarfColor": "#ef4444"
+    },
+    {
+      "id": "u_1796381310744",
+      "name": "kurt",
+      "role": "Student",
+      "password": "123",
       "dinoColor": "#10b981",
       "scarfColor": "#ef4444"
     }
@@ -212,6 +220,78 @@
     }
   ],
   "auditLog": [
+    {
+      "time": "19:01:27",
+      "actor": "kurt",
+      "role": "Student",
+      "action": "TRAP_FLAME",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Incinerated by Cavern Flamethrower"
+    },
+    {
+      "time": "19:01:02",
+      "actor": "kurt",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "19:00:37",
+      "actor": "kurt",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "kurt (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "19:00:10",
+      "actor": "kurt",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "kurt (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "18:49:50",
+      "actor": "kurt",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "C: Browser Cookies",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "18:49:22",
+      "actor": "kurt",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "18:48:57",
+      "actor": "kurt",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "18:48:30",
+      "actor": "kurt",
+      "role": "Student",
+      "action": "ACCOUNT_CREATE",
+      "target": "kurt (Student)",
+      "decision": "ALLOW",
+      "reason": "Created new account"
+    },
     {
       "time": "02:21:04",
       "actor": "chris",
@@ -1039,33 +1119,6 @@
       "target": "chris (Student)",
       "decision": "ALLOW",
       "reason": "Logged in"
-    },
-    {
-      "time": "16:35:38",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:29:14",
-      "actor": "chris",
-      "role": "Student",
-      "action": "ACCOUNT_CREATE",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Created new account"
-    },
-    {
-      "time": "16:06:40",
-      "actor": "system",
-      "role": "Admin",
-      "action": "SYSTEM_INIT",
-      "target": "PathRunner LMS",
-      "decision": "ALLOW",
-      "reason": "Initialized default courses & RBAC roles"
     }
   ]
 }
