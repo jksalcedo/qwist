@@ -1,11 +1,14 @@
 """SQLite-backed authorization tests for PathRunner LMS."""
 
 import os
+import secrets
 import tempfile
 import unittest
 import uuid
 from pathlib import Path
 from unittest.mock import patch
+
+from cryptography.fernet import Fernet
 
 from app import db, rbac
 from app.errors import AuthenticationError, ConflictError, NotFoundError
@@ -14,7 +17,7 @@ from app.services import auth, courses, identity
 from app.validation import utc_now
 
 
-PASSWORD = "ValidTestPass123!"
+PASSWORD = secrets.token_urlsafe(16)
 ROLE_PERMISSIONS = {
     "Student": {"course:read", "course:play", "question:read"},
     "Teacher": {
@@ -68,9 +71,9 @@ class TestQwistSQLiteRBAC(unittest.TestCase):
         self.environment = patch.dict(
             os.environ,
             {
-                "JWT_SECRET": "test-jwt-secret-key-at-least-32-characters-long",
-                "AUDIT_KEY": "test-audit-hmac-secret-key-for-pytest",
-                "FERNET_KEY": "ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg=",
+                "JWT_SECRET": secrets.token_urlsafe(32),
+                "AUDIT_KEY": secrets.token_urlsafe(32),
+                "FERNET_KEY": Fernet.generate_key().decode("ascii"),
                 "BCRYPT_ROUNDS": "10",
                 "LOGIN_MAX_ATTEMPTS": "5",
                 "LOGIN_LOCK_MINUTES": "15",
