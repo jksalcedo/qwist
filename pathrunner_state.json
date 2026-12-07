@@ -2,8 +2,8 @@
   "currentUserId": "u_1796200154755",
   "activeQuizId": "quiz_rbac_101",
   "activeFolderId": "quiz_rbac_101",
-  "highScore": 200,
-  "lastScore": 100,
+  "highScore": 300,
+  "lastScore": 300,
   "users": [
     {
       "id": "u_student",
@@ -212,6 +212,366 @@
     }
   ],
   "auditLog": [
+    {
+      "time": "17:40:53",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 300)"
+    },
+    {
+      "time": "17:40:53",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: Admin",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 300)"
+    },
+    {
+      "time": "17:40:32",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "B: Student",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "17:40:25",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "B: Roles",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "17:40:14",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "17:40:12",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "17:40:07",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "17:39:44",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "17:39:11",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_BOULDER",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Crushed by Rolling Boulder"
+    },
+    {
+      "time": "17:38:29",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "17:37:50",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SPIKES",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Impaled by Iron Spike Trap"
+    },
+    {
+      "time": "17:37:11",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "17:36:34",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SHOCK",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Electrocuted by High-Voltage Coil"
+    },
+    {
+      "time": "17:36:00",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "17:35:28",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SAW",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Sliced by Pendulum Guillotine Blade"
+    },
+    {
+      "time": "17:34:56",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_BOULDER",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Crushed by Rolling Boulder"
+    },
+    {
+      "time": "17:34:25",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "17:33:57",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "17:33:30",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_BOULDER",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Crushed by Rolling Boulder"
+    },
+    {
+      "time": "17:33:04",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SHOCK",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Electrocuted by High-Voltage Coil"
+    },
+    {
+      "time": "17:32:39",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SAW",
+      "target": "D: Passwords",
+      "decision": "DENY",
+      "reason": "Sliced by Pendulum Guillotine Blade"
+    },
+    {
+      "time": "17:32:17",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FLAME",
+      "target": "C: Browser Cookies",
+      "decision": "DENY",
+      "reason": "Incinerated by Cavern Flamethrower"
+    },
+    {
+      "time": "17:31:56",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "17:31:34",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "17:15:25",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_BOULDER",
+      "target": "C: Root Sharing",
+      "decision": "DENY",
+      "reason": "Crushed by Rolling Boulder"
+    },
+    {
+      "time": "17:15:02",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "C: Root Sharing",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "17:14:39",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "02:40:03",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "02:38:21",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SHOCK",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Electrocuted by High-Voltage Coil"
+    },
+    {
+      "time": "02:36:43",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "02:35:02",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "02:33:18",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_FREEZE",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Frozen & Shattered by Cryo Vent"
+    },
+    {
+      "time": "02:31:22",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SHOCK",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Electrocuted by High-Voltage Coil"
+    },
+    {
+      "time": "02:29:54",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_ACID",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Dissolved in Toxic Acid Chamber"
+    },
+    {
+      "time": "02:28:29",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_BOULDER",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Crushed by Rolling Boulder"
+    },
+    {
+      "time": "02:27:07",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_LAVA",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Melted in Molten Lava Pit"
+    },
+    {
+      "time": "02:25:49",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "02:24:34",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_DARTS",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Pierced by Poison Dart Volley"
+    },
+    {
+      "time": "02:23:21",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_CRUSH",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Buried by Ceiling Cave-In"
+    },
+    {
+      "time": "02:22:10",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TRAP_SAW",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Sliced by Pendulum Guillotine Blade"
+    },
     {
       "time": "02:21:04",
       "actor": "chris",
@@ -751,321 +1111,6 @@
       "target": "chris (Student)",
       "decision": "ALLOW",
       "reason": "Logged in"
-    },
-    {
-      "time": "17:13:46",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:53:41",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "A: Trust Once",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "16:53:23",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:49:25",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_LAVA",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Melted in Molten Lava Pit"
-    },
-    {
-      "time": "16:49:11",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "16:48:58",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_DARTS",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Pierced by Poison Dart Volley"
-    },
-    {
-      "time": "16:48:45",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "16:48:32",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SHOCK",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Electrocuted by High-Voltage Coil"
-    },
-    {
-      "time": "16:48:18",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "16:48:05",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SAW",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Sliced by Pendulum Guillotine Blade"
-    },
-    {
-      "time": "16:47:52",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_DARTS",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Pierced by Poison Dart Volley"
-    },
-    {
-      "time": "16:47:39",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "16:47:26",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "B: Never Trust, Always Verify",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "16:47:13",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SPIKES",
-      "target": "C: Perimeter Only",
-      "decision": "DENY",
-      "reason": "Impaled by Iron Spike Trap"
-    },
-    {
-      "time": "16:47:00",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FLAME",
-      "target": "A: Trust Once",
-      "decision": "DENY",
-      "reason": "Incinerated by Cavern Flamethrower"
-    },
-    {
-      "time": "16:46:46",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:42:12",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_ACID",
-      "target": "D: Shared Login",
-      "decision": "DENY",
-      "reason": "Dissolved in Toxic Acid Chamber"
-    },
-    {
-      "time": "16:42:06",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "B: Never Trust, Always Verify",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "16:41:54",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:35:30",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "15:45:07",
-      "actor": "chris",
-      "role": "Student",
-      "action": "QUIZ_COMPLETE",
-      "target": "Zero-Trust Caverns",
-      "decision": "ALLOW",
-      "reason": "Finished all 2 questions (Score: 100)"
-    },
-    {
-      "time": "15:45:07",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "MFA Token",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "15:45:07",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_LAVA",
-      "target": "Public Wi-Fi",
-      "decision": "DENY",
-      "reason": "Melted in Molten Lava Pit"
-    },
-    {
-      "time": "15:45:05",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_LAVA",
-      "target": "Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Melted in Molten Lava Pit"
-    },
-    {
-      "time": "15:45:05",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_DARTS",
-      "target": "Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Pierced by Poison Dart Volley"
-    },
-    {
-      "time": "15:44:37",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "Never Trust, Always Verify",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "15:44:29",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "17:08:04",
-      "actor": "chris",
-      "role": "Student",
-      "action": "QUIZ_COMPLETE",
-      "target": "Zero-Trust Caverns",
-      "decision": "ALLOW",
-      "reason": "Finished all 2 questions (Score: 200)"
-    },
-    {
-      "time": "17:08:04",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "MFA Token",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 200)"
-    },
-    {
-      "time": "17:07:59",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "Never Trust, Always Verify",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "17:07:46",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:46:29",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:35:38",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:29:14",
-      "actor": "chris",
-      "role": "Student",
-      "action": "ACCOUNT_CREATE",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Created new account"
-    },
-    {
-      "time": "16:06:40",
-      "actor": "system",
-      "role": "Admin",
-      "action": "SYSTEM_INIT",
-      "target": "PathRunner LMS",
-      "decision": "ALLOW",
-      "reason": "Initialized default courses & RBAC roles"
     }
   ]
 }
