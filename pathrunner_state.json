@@ -1,9 +1,9 @@
 {
-  "currentUserId": "u_1796381310744",
-  "activeQuizId": "quiz_rbac_101",
-  "activeFolderId": "quiz_rbac_101",
-  "highScore": 200,
-  "lastScore": 100,
+  "currentUserId": "u_1796200154755",
+  "activeQuizId": "quiz_1796652147287",
+  "activeFolderId": "quiz_1796652147287",
+  "highScore": 300,
+  "lastScore": 200,
   "users": [
     {
       "id": "u_student",
@@ -46,12 +46,20 @@
       "scarfColor": "#ef4444"
     },
     {
-      "id": "u_1796381310744",
-      "name": "kurt",
-      "role": "Student",
-      "password": "123",
-      "dinoColor": "#10b981",
-      "scarfColor": "#ef4444"
+      "id": "u_1796639133582",
+      "name": "ibo",
+      "role": "Teacher",
+      "password": "ibo",
+      "dinoColor": "#f59e0b",
+      "scarfColor": "#2563eb"
+    },
+    {
+      "id": "u_1796652976175",
+      "name": "ja",
+      "role": "Admin",
+      "password": "ja",
+      "dinoColor": "#8b5cf6",
+      "scarfColor": "#facc15"
     }
   ],
   "quizzes": [
@@ -60,61 +68,47 @@
       "title": "RBAC Tunnels",
       "status": "PUBLISHED",
       "author": "system",
-      "questions": [
-        {
-          "prompt": "Which principle grants users only the minimum permissions needed?",
-          "tunnels": [
-            "Least Privilege",
-            "Open Access",
-            "Root Sharing"
-          ],
-          "correct": 0
-        },
-        {
-          "prompt": "In RBAC, permissions are assigned directly to what?",
-          "tunnels": [
-            "IP Addresses",
-            "Roles",
-            "Browser Cookies",
-            "Passwords"
-          ],
-          "correct": 1
-        },
-        {
-          "prompt": "Who approves DRAFT courses before students can run them?",
-          "tunnels": [
-            "Guest",
-            "Student",
-            "Admin"
-          ],
-          "correct": 2
-        }
-      ]
+      "questions": []
     },
     {
       "id": "quiz_zerotrust_102",
       "title": "Zero-Trust Caverns",
       "status": "PUBLISHED",
       "author": "system",
+      "questions": []
+    },
+    {
+      "id": "quiz_1796652147287",
+      "title": "kado",
+      "status": "PUBLISHED",
+      "author": "ibo",
       "questions": [
         {
-          "prompt": "What is the core motto of Zero-Trust Architecture?",
+          "prompt": "pogi",
           "tunnels": [
-            "Trust Once",
-            "Never Trust, Always Verify",
-            "Perimeter Only"
+            "kurt",
+            "ja",
+            "chris"
           ],
-          "correct": 1
+          "correct": 2
         },
         {
-          "prompt": "Which factor proves identity beyond just a password?",
+          "prompt": "fessd",
           "tunnels": [
-            "MFA Token",
-            "Public Wi-Fi",
-            "Plaintext Hint",
-            "Shared Login"
+            "sd",
+            "dd",
+            "dsdd"
           ],
           "correct": 0
+        },
+        {
+          "prompt": "xx",
+          "tunnels": [
+            "ss",
+            "ss",
+            "ww"
+          ],
+          "correct": 1
         }
       ]
     }
@@ -221,187 +215,7 @@
   ],
   "auditLog": [
     {
-      "time": "19:01:27",
-      "actor": "kurt",
-      "role": "Student",
-      "action": "TRAP_FLAME",
-      "target": "D: Passwords",
-      "decision": "DENY",
-      "reason": "Incinerated by Cavern Flamethrower"
-    },
-    {
-      "time": "19:01:02",
-      "actor": "kurt",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "19:00:37",
-      "actor": "kurt",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "kurt (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "19:00:10",
-      "actor": "kurt",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "kurt (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "18:49:50",
-      "actor": "kurt",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "C: Browser Cookies",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "18:49:22",
-      "actor": "kurt",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "18:48:57",
-      "actor": "kurt",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "18:48:30",
-      "actor": "kurt",
-      "role": "Student",
-      "action": "ACCOUNT_CREATE",
-      "target": "kurt (Student)",
-      "decision": "ALLOW",
-      "reason": "Created new account"
-    },
-    {
-      "time": "02:21:04",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_ACID",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Dissolved in Toxic Acid Chamber"
-    },
-    {
-      "time": "02:20:03",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "02:19:05",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "02:18:08",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "02:17:17",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "02:16:29",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SHOCK",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Electrocuted by High-Voltage Coil"
-    },
-    {
-      "time": "02:15:45",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "02:15:04",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SHOCK",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Electrocuted by High-Voltage Coil"
-    },
-    {
-      "time": "02:14:28",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_ACID",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Dissolved in Toxic Acid Chamber"
-    },
-    {
-      "time": "02:13:52",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "02:13:23",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FLAME",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Incinerated by Cavern Flamethrower"
-    },
-    {
-      "time": "02:12:55",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SPIKES",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Impaled by Iron Spike Trap"
-    },
-    {
-      "time": "02:12:31",
+      "time": "22:22:37",
       "actor": "chris",
       "role": "Student",
       "action": "LOGIN",
@@ -410,700 +224,142 @@
       "reason": "Logged in"
     },
     {
-      "time": "02:00:52",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "01:10:55",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "C: Root Sharing",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "01:10:40",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_ACID",
-      "target": "C: Root Sharing",
-      "decision": "DENY",
-      "reason": "Dissolved in Toxic Acid Chamber"
-    },
-    {
-      "time": "01:10:24",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SPIKES",
-      "target": "C: Root Sharing",
-      "decision": "DENY",
-      "reason": "Impaled by Iron Spike Trap"
-    },
-    {
-      "time": "01:10:09",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FLAME",
-      "target": "C: Root Sharing",
-      "decision": "DENY",
-      "reason": "Incinerated by Cavern Flamethrower"
-    },
-    {
-      "time": "01:09:54",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_BOULDER",
-      "target": "C: Root Sharing",
-      "decision": "DENY",
-      "reason": "Crushed by Rolling Boulder"
-    },
-    {
-      "time": "01:09:35",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "18:00:19",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SAW",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Sliced by Pendulum Guillotine Blade"
-    },
-    {
-      "time": "18:00:03",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SAW",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Sliced by Pendulum Guillotine Blade"
-    },
-    {
-      "time": "17:59:46",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SHOCK",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Electrocuted by High-Voltage Coil"
-    },
-    {
-      "time": "17:59:31",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "17:59:14",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_BOULDER",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Crushed by Rolling Boulder"
-    },
-    {
-      "time": "17:58:55",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SHOCK",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Electrocuted by High-Voltage Coil"
-    },
-    {
-      "time": "17:58:39",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "17:58:23",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_ACID",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Dissolved in Toxic Acid Chamber"
-    },
-    {
-      "time": "17:58:06",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SAW",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Sliced by Pendulum Guillotine Blade"
-    },
-    {
-      "time": "17:57:47",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "17:57:31",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_DARTS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Pierced by Poison Dart Volley"
-    },
-    {
-      "time": "17:57:16",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "17:57:00",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FLAME",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incinerated by Cavern Flamethrower"
-    },
-    {
-      "time": "17:56:43",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SAW",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Sliced by Pendulum Guillotine Blade"
-    },
-    {
-      "time": "17:56:26",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_LAVA",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Melted in Molten Lava Pit"
-    },
-    {
-      "time": "17:56:09",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_LAVA",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Melted in Molten Lava Pit"
-    },
-    {
-      "time": "17:55:51",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SPIKES",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Impaled by Iron Spike Trap"
-    },
-    {
-      "time": "17:55:33",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_ACID",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Dissolved in Toxic Acid Chamber"
-    },
-    {
-      "time": "17:55:17",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "17:55:00",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SPIKES",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Impaled by Iron Spike Trap"
-    },
-    {
-      "time": "17:54:42",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "17:54:25",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "17:54:08",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_LAVA",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Melted in Molten Lava Pit"
-    },
-    {
-      "time": "17:53:52",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SHOCK",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Electrocuted by High-Voltage Coil"
-    },
-    {
-      "time": "17:53:36",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "17:53:19",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "17:50:53",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "17:48:17",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "17:43:18",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SAW",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Sliced by Pendulum Guillotine Blade"
-    },
-    {
-      "time": "17:43:00",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "17:42:41",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "17:42:24",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_DARTS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Pierced by Poison Dart Volley"
-    },
-    {
-      "time": "17:42:07",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "17:41:48",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "17:40:40",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_ACID",
-      "target": "C: Root Sharing",
-      "decision": "DENY",
-      "reason": "Dissolved in Toxic Acid Chamber"
-    },
-    {
-      "time": "17:40:32",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "17:40:14",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "17:18:13",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SPIKES",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Impaled by Iron Spike Trap"
-    },
-    {
-      "time": "17:17:57",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "B: Open Access",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "17:17:40",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "17:13:46",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:53:41",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "A: Trust Once",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "16:53:23",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:49:25",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_LAVA",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Melted in Molten Lava Pit"
-    },
-    {
-      "time": "16:49:11",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "16:48:58",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_DARTS",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Pierced by Poison Dart Volley"
-    },
-    {
-      "time": "16:48:45",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_CRUSH",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Buried by Ceiling Cave-In"
-    },
-    {
-      "time": "16:48:32",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SHOCK",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Electrocuted by High-Voltage Coil"
-    },
-    {
-      "time": "16:48:18",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "16:48:05",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SAW",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Sliced by Pendulum Guillotine Blade"
-    },
-    {
-      "time": "16:47:52",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_DARTS",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Pierced by Poison Dart Volley"
-    },
-    {
-      "time": "16:47:39",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FREEZE",
-      "target": "C: Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Frozen & Shattered by Cryo Vent"
-    },
-    {
-      "time": "16:47:26",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "B: Never Trust, Always Verify",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "16:47:13",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_SPIKES",
-      "target": "C: Perimeter Only",
-      "decision": "DENY",
-      "reason": "Impaled by Iron Spike Trap"
-    },
-    {
-      "time": "16:47:00",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_FLAME",
-      "target": "A: Trust Once",
-      "decision": "DENY",
-      "reason": "Incinerated by Cavern Flamethrower"
-    },
-    {
-      "time": "16:46:46",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:42:12",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_ACID",
-      "target": "D: Shared Login",
-      "decision": "DENY",
-      "reason": "Dissolved in Toxic Acid Chamber"
-    },
-    {
-      "time": "16:42:06",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "B: Never Trust, Always Verify",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "16:41:54",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "16:35:30",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "15:45:07",
-      "actor": "chris",
-      "role": "Student",
+      "time": "22:20:00",
+      "actor": "ja",
+      "role": "Admin",
       "action": "QUIZ_COMPLETE",
-      "target": "Zero-Trust Caverns",
+      "target": "kado",
       "decision": "ALLOW",
-      "reason": "Finished all 2 questions (Score: 100)"
+      "reason": "Finished all 3 questions (Score: 200)"
     },
     {
-      "time": "15:45:07",
-      "actor": "chris",
-      "role": "Student",
+      "time": "22:20:00",
+      "actor": "ja",
+      "role": "Admin",
       "action": "TUNNEL_CLEAR",
-      "target": "MFA Token",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "15:45:07",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_LAVA",
-      "target": "Public Wi-Fi",
-      "decision": "DENY",
-      "reason": "Melted in Molten Lava Pit"
-    },
-    {
-      "time": "15:45:05",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_LAVA",
-      "target": "Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Melted in Molten Lava Pit"
-    },
-    {
-      "time": "15:45:05",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TRAP_DARTS",
-      "target": "Plaintext Hint",
-      "decision": "DENY",
-      "reason": "Pierced by Poison Dart Volley"
-    },
-    {
-      "time": "15:44:37",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "Never Trust, Always Verify",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "15:44:29",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "17:08:04",
-      "actor": "chris",
-      "role": "Student",
-      "action": "QUIZ_COMPLETE",
-      "target": "Zero-Trust Caverns",
-      "decision": "ALLOW",
-      "reason": "Finished all 2 questions (Score: 200)"
-    },
-    {
-      "time": "17:08:04",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "MFA Token",
+      "target": "B: ss",
       "decision": "ALLOW",
       "reason": "+100 PTS (Score: 200)"
     },
     {
-      "time": "17:07:59",
-      "actor": "chris",
-      "role": "Student",
+      "time": "22:19:40",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_MISS",
+      "target": "B: dd",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "22:19:35",
+      "actor": "ja",
+      "role": "Admin",
       "action": "TUNNEL_CLEAR",
-      "target": "Never Trust, Always Verify",
+      "target": "C: chris",
       "decision": "ALLOW",
       "reason": "+100 PTS (Score: 100)"
     },
     {
-      "time": "17:07:46",
+      "time": "22:17:57",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUIZ_COMPLETE",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 0)"
+    },
+    {
+      "time": "22:17:57",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_MISS",
+      "target": "C: ww",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice C (no retake)"
+    },
+    {
+      "time": "22:17:35",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_MISS",
+      "target": "C: dsdd",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice C (no retake)"
+    },
+    {
+      "time": "22:17:29",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_MISS",
+      "target": "B: ja",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "22:17:07",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "Zero-Trust Caverns",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:17:06",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "Zero-Trust Caverns",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:16:46",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:16:46",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:16:45",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:16:39",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_ADD",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Added Q3 (3 tunnels)"
+    },
+    {
+      "time": "22:16:16",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "ACCOUNT_CREATE",
+      "target": "ja (Admin)",
+      "decision": "ALLOW",
+      "reason": "Created new account"
+    },
+    {
+      "time": "22:15:55",
       "actor": "chris",
       "role": "Student",
       "action": "LOGIN",
@@ -1112,7 +368,745 @@
       "reason": "Logged in"
     },
     {
-      "time": "16:46:29",
+      "time": "22:15:01",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:11:38",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:10:13",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUESTION_ADD",
+      "target": "Form Submit",
+      "decision": "DENY",
+      "reason": "Student lacks quiz:create"
+    },
+    {
+      "time": "22:09:59",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:09:32",
+      "actor": "Maya",
+      "role": "Student",
+      "action": "ROLE_SWITCH",
+      "target": "Maya (Student)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:31",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:30",
+      "actor": "Maya",
+      "role": "Student",
+      "action": "ROLE_SWITCH",
+      "target": "Maya (Student)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:29",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:28",
+      "actor": "Cruz",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "Cruz (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:27",
+      "actor": "Maya",
+      "role": "Student",
+      "action": "ROLE_SWITCH",
+      "target": "Maya (Student)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:22",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:21",
+      "actor": "Cruz",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "Cruz (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:19",
+      "actor": "Maya",
+      "role": "Student",
+      "action": "ROLE_SWITCH",
+      "target": "Maya (Student)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:08:30",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:03:16",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "QUIZ_COMPLETE",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Finished all 2 questions (Score: 100)"
+    },
+    {
+      "time": "22:03:16",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "TUNNEL_MISS",
+      "target": "B: dd",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "22:03:10",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: chris",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "22:02:54",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "QUESTION_ADD",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Added Q2 (3 tunnels)"
+    },
+    {
+      "time": "22:02:29",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "QUESTION_ADD",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Added Q1 (3 tunnels)"
+    },
+    {
+      "time": "22:02:27",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "QUIZ_CREATE",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Created new empty course"
+    },
+    {
+      "time": "22:01:30",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:52:26",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:42:48",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:31:13",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "21:31:07",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:30:34",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 200)"
+    },
+    {
+      "time": "21:30:34",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Student",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "21:30:30",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "B: Roles",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "21:30:24",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "21:30:18",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 200)"
+    },
+    {
+      "time": "21:30:18",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: Admin",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "21:30:14",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "C: Browser Cookies",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice C (no retake)"
+    },
+    {
+      "time": "21:30:08",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "21:30:02",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:29:23",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:25:07",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:11:47",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:06:21",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 200)"
+    },
+    {
+      "time": "21:06:21",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: Admin",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "21:06:17",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "C: Browser Cookies",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice C (no retake)"
+    },
+    {
+      "time": "21:06:12",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "21:06:06",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:04:10",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "21:04:04",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 200)"
+    },
+    {
+      "time": "21:04:04",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Student",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "21:03:59",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "B: Roles",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "21:03:53",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "21:03:47",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "19:04:23",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 100)"
+    },
+    {
+      "time": "19:04:23",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "A: Guest",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice A (no retake)"
+    },
+    {
+      "time": "19:04:02",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice A (no retake)"
+    },
+    {
+      "time": "19:03:41",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "18:56:44",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 300)"
+    },
+    {
+      "time": "18:56:44",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: Admin",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 300)"
+    },
+    {
+      "time": "18:56:38",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "B: Roles",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "18:56:30",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "18:56:24",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "18:55:06",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "B: Roles",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "18:54:59",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "18:54:53",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "18:53:25",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 0)"
+    },
+    {
+      "time": "18:53:25",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Student",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "18:53:20",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "A: IP Addresses",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice A (no retake)"
+    },
+    {
+      "time": "18:53:13",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "18:53:07",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "18:51:06",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "18:51:00",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "18:48:49",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Open Access",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "18:48:42",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "18:38:26",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 300)"
+    },
+    {
+      "time": "18:38:26",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: Admin",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 300)"
+    },
+    {
+      "time": "18:38:19",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "B: Roles",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "18:38:13",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "18:38:01",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "Zero-Trust Caverns",
+      "decision": "ALLOW",
+      "reason": "Finished all 2 questions (Score: 0)"
+    },
+    {
+      "time": "18:38:01",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Public Wi-Fi",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "18:37:55",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "C: Perimeter Only",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice C (no retake)"
+    },
+    {
+      "time": "18:37:43",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "18:25:33",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "ACCOUNT_CREATE",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Created new account"
+    },
+    {
+      "time": "18:25:15",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 300)"
+    },
+    {
+      "time": "18:25:15",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: Admin",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 300)"
+    },
+    {
+      "time": "18:25:09",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "B: Roles",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "18:25:04",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "18:24:56",
       "actor": "chris",
       "role": "Student",
       "action": "LOGIN",
