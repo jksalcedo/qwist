@@ -1,3 +1,11 @@
+"""LEGACY JSON store used by the original Flet views.
+
+This module is kept only so the old UI still starts. It is NOT the IAS backend:
+it stores passwords in plaintext and keeps roles in a Python dictionary. New
+work must use ``app.api`` (SQLite, bcrypt, JWT, RBAC, HMAC audit chain). The
+views will be migrated and this module removed before the CS 319 submission.
+"""
+
 import json
 from datetime import datetime
 from pathlib import Path
