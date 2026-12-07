@@ -170,7 +170,7 @@ def build_teacher_view(app_state: dict, navigate):
             valid_ids = {q["id"] for q in course_list}
             target_quiz_select.value = active_id if active_id in valid_ids else course_list[0]["id"]
 
-    def rebuild_tunnel_inputs(e=None):
+    def rebuild_tunnel_inputs(e=None, update_ui: bool = True):
         count = clamp_tunnel_count(tunnel_count_select.value)
         tunnel_count_select.value = str(count)
 
@@ -200,7 +200,7 @@ def build_teacher_view(app_state: dict, navigate):
             )
 
         correct_tunnel_select.value = str(min(prev_correct, count - 1))
-        if tunnel_inputs_col.page:
+        if update_ui and root_container.page:
             tunnel_inputs_col.update()
             correct_tunnel_select.update()
 
@@ -440,7 +440,7 @@ def build_teacher_view(app_state: dict, navigate):
     add_question_btn.on_click = handle_add_question
 
     refresh_course_dropdown()
-    rebuild_tunnel_inputs()
+    rebuild_tunnel_inputs(update_ui=False)
     refresh_question_list()
 
     builder_card = ft.Container(

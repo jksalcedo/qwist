@@ -147,7 +147,7 @@ def build_rbac_view(app_state: dict, navigate):
                 )
             )
 
-    def rebuild_tunnel_inputs(e=None):
+    def rebuild_tunnel_inputs(e=None, update_ui: bool = True):
         count = clamp_tunnel_count(tunnel_count_select.value)
         tunnel_count_select.value = str(count)
 
@@ -175,7 +175,7 @@ def build_rbac_view(app_state: dict, navigate):
             correct_tunnel_select.options.append(ft.dropdown.Option(str(i), f"Tunnel {letter}"))
 
         correct_tunnel_select.value = str(min(prev_correct, count - 1))
-        if tunnel_fields_col.page:
+        if update_ui and root_container.page:
             tunnel_fields_col.update()
             correct_tunnel_select.update()
 
@@ -474,7 +474,7 @@ def build_rbac_view(app_state: dict, navigate):
 
     def refresh_all():
         refresh_top_and_roles()
-        rebuild_tunnel_inputs()
+        rebuild_tunnel_inputs(update_ui=False)
         refresh_catalog()
 
     tunnel_count_select.on_change = rebuild_tunnel_inputs
