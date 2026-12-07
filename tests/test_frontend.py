@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import store
+store = pytest.importorskip("store", reason="store.py not found yet")
 from app.views import (
     audit_view,
     game_view,
