@@ -156,8 +156,11 @@ def build_studio_view(app_state: dict, navigate):
     questions_list_col = ft.Column(spacing=8, tight=True)
 
     def safe_update(control: ft.Control):
-        if getattr(control, "page", None) is not None:
-            control.update()
+        try:
+            control.page
+        except RuntimeError:
+            return
+        control.update()
 
     def set_status(msg: str, is_error: bool = False):
         status_msg.value = msg
