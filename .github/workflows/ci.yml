@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          python -m pip install -r requirements.txt
 
       - name: Run Bandit SAST
         run: bandit -r . -x ./.venv -f txt
@@ -36,5 +36,4 @@ jobs:
           JWT_SECRET: "ci-dummy-jwt-secret-key-at-least-32-chars"
           AUDIT_KEY: "ci-dummy-audit-hmac-key-for-testing"
           FERNET_KEY: "ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg="
-        run: |
-          python -m pytest -v || [ $? -eq 5 ]
+        run: python -m pytest -v
