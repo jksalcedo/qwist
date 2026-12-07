@@ -1,37 +1,100 @@
 import flet as ft
-import store
+from app import db
+from app.errors import AppError
+from app.services import audit as audit_service
+from app.services import auth, courses
+
+
+def _get_conn(app_state: dict):
+    conn = app_state.get("conn") or app_state.get("db_conn")
+    if conn is None:
+        conn = db.connect()
+        app_state["conn"] = conn
+    return conn
+
 
 def build_menu_view(app_state: dict, navigate):
-    user = store.get_current_user(app_state)
-    if not user:
+    conn = _get_conn(app_state)
+    token = app_state.get("token") or ""
+    if not token:
         navigate("login")
         return ft.Container()
+
+    try:
+        session = auth.resolve_session(conn, token)
+    except AppError:
+        app_state.pop("token", None)
+        navigate("login")
+        return ft.Container()
+
+    app_state["session"] = session
+    app_state["current_user"] = session["user"]
+    app_state["currentUserId"] = session["user_id"]
 
     content_col = ft.Column(spacing=16, scroll=ft.ScrollMode.AUTO)
     mounted = False
 
     def rebuild_ui():
-        current = store.get_current_user(app_state)
-        if not current:
+        try:
+            active_session = auth.resolve_session(conn, app_state.get("token") or "")
+        except AppError:
             navigate("login")
             return
 
-        quiz = store.get_active_quiz(app_state)
-        quizzes = app_state.get("quizzes") or []
-        audit_entries = (app_state.get("auditLog") or [])[:6]
+        user = active_session["user"]
+        roles_str = ", ".join(active_session.get("roles") or []) or "User"
+        perms = set(active_session.get("permissions") or [])
+
+        try:
+            course_list = courses.list_courses(conn, app_state["token"])
+        except AppError:
+            course_list = []
+
+        selected_id = app_state.get("activeQuizId") or app_state.get("activeFolderId")
+        selected_course = next(
+            (c for c in course_list if c.get("id") == selected_id),
+            course_list[0] if course_list else None,
+        )
+        if selected_course:
+            app_state["activeQuizId"] = selected_course["id"]
+            app_state["activeFolderId"] = selected_course["id"]
+            app_state["active_course"] = selected_course
+
+        try:
+            q_list = (
+                courses.list_questions(conn, app_state["token"], selected_course["id"])
+                if selected_course
+                else []
+            )
+        except AppError:
+            q_list = []
+
+        try:
+            audit_entries = audit_service.list_events(conn, app_state["token"], limit=6)
+        except AppError:
+            audit_entries = []
+
+        def handle_switch_user(e):
+            try:
+                auth.logout(conn, app_state.get("token") or "")
+            except AppError:
+                pass
+            app_state.pop("token", None)
+            app_state.pop("session", None)
+            navigate("login")
 
         actor_dot = ft.Container(
             width=10,
             height=10,
             border_radius=5,
-            bgcolor=current.get("dinoColor", "#10b981"),
+            bgcolor="#10b981",
         )
         actor_pill = ft.Container(
             content=ft.Row(
                 [
                     actor_dot,
                     ft.Text(
-                        f"{current.get('name')} • {current.get('role')}",
+                        f"{user.get('display_name') or user.get('username')} • {roles_str}",
                         size=12,
                         weight=ft.FontWeight.W_600,
                         color="#1a1614",
@@ -48,35 +111,33 @@ def build_menu_view(app_state: dict, navigate):
 
         switch_user_btn = ft.OutlinedButton(
             "Switch User",
-            on_click=lambda e: navigate("login"),
+            on_click=handle_switch_user,
         )
 
-        # Course switcher buttons
-        quiz_selector_controls = []
-        for q in quizzes:
-            is_selected = q.get("id") == quiz.get("id")
-            q_id = q.get("id")
+        course_selector_controls = []
+        for c in course_list:
+            c_id = c.get("id")
+            is_selected = selected_course is not None and c_id == selected_course.get("id")
 
-            def on_select_quiz(e, target_id=q_id):
+            def on_select_course(e, target_id=c_id):
                 app_state["activeQuizId"] = target_id
                 app_state["activeFolderId"] = target_id
-                store.save_state(app_state)
                 rebuild_ui()
 
-            quiz_selector_controls.append(
+            course_selector_controls.append(
                 ft.Container(
                     content=ft.Row(
                         [
                             ft.Column(
                                 [
                                     ft.Text(
-                                        q.get("title", "Course"),
+                                        c.get("title", "Course"),
                                         size=13,
                                         weight=ft.FontWeight.BOLD,
                                         color="#ffffff" if is_selected else "#1a1614",
                                     ),
                                     ft.Text(
-                                        f"{len(q.get('questions') or [])} Questions",
+                                        c.get("description") or "Course module",
                                         size=11,
                                         color="#d4d4d8" if is_selected else "#6b5344",
                                     ),
@@ -86,12 +147,12 @@ def build_menu_view(app_state: dict, navigate):
                             ),
                             ft.Container(
                                 content=ft.Text(
-                                    q.get("status", "DRAFT"),
+                                    c.get("status", "DRAFT"),
                                     size=10,
                                     weight=ft.FontWeight.BOLD,
-                                    color="#065f46" if q.get("status") == "PUBLISHED" else "#92400e",
+                                    color="#065f46" if c.get("status") == "PUBLISHED" else "#92400e",
                                 ),
-                                bgcolor="#d1fae5" if q.get("status") == "PUBLISHED" else "#fef3c7",
+                                bgcolor="#d1fae5" if c.get("status") == "PUBLISHED" else "#fef3c7",
                                 padding=ft.Padding.symmetric(horizontal=8, vertical=3),
                                 border_radius=12,
                             ),
@@ -102,9 +163,12 @@ def build_menu_view(app_state: dict, navigate):
                     padding=12,
                     border_radius=14,
                     border=ft.Border.all(2, "#1a1614"),
-                    on_click=on_select_quiz,
+                    on_click=on_select_course,
                 )
             )
+
+        c_title = selected_course.get("title", "No Course Selected") if selected_course else "No Course Selected"
+        c_status = selected_course.get("status", "DRAFT") if selected_course else "DRAFT"
 
         course_summary = ft.Container(
             content=ft.Column(
@@ -120,13 +184,13 @@ def build_menu_view(app_state: dict, navigate):
                                         color="#6b5344",
                                     ),
                                     ft.Text(
-                                        quiz.get("title", "RBAC Tunnels"),
+                                        c_title,
                                         size=16,
                                         weight=ft.FontWeight.BOLD,
                                         color="#1a1614",
                                     ),
                                     ft.Text(
-                                        f"{len(quiz.get('questions') or [])} Questions • {quiz.get('status', 'PUBLISHED')}",
+                                        f"{len(q_list)} Questions • {c_status}",
                                         size=12,
                                         color="#52525b",
                                     ),
@@ -151,9 +215,9 @@ def build_menu_view(app_state: dict, navigate):
                         ],
                         alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     ),
-                    ft.Column(quiz_selector_controls, spacing=8, tight=True)
-                    if quiz_selector_controls
-                    else ft.Container(),
+                    ft.Column(course_selector_controls, spacing=8, tight=True)
+                    if course_selector_controls
+                    else ft.Text("No courses visible for this account.", size=12, color="#6b5344"),
                 ],
                 spacing=12,
                 tight=True,
@@ -164,22 +228,21 @@ def build_menu_view(app_state: dict, navigate):
             border=ft.Border.all(1.5, "#d4d4d8"),
         )
 
-        # Role gate hint
-        can_play = store.has_perm(app_state, "quiz:play")
+        can_play = "course:play" in perms
         if not can_play:
             hint_text = (
-                f"Note: {current.get('role')} accounts do not have 'quiz:play'. "
-                "Entering the cavern will demonstrate an RBAC gate bounce."
+                f"Note: {roles_str} accounts do not have 'course:play'. "
+                "Entering the cavern will demonstrate an RBAC gate check."
             )
-        elif quiz.get("status") != "PUBLISHED":
+        elif not selected_course or c_status != "PUBLISHED":
             hint_text = (
-                f"\"{quiz.get('title')}\" is {quiz.get('status')} and requires "
+                f'"{c_title}" is {c_status} and requires '
                 "Administrator approval before playing."
             )
         else:
             hint_text = (
-                f"Signed in as {current.get('name')} ({current.get('role')}) • "
-                f"Ready for \"{quiz.get('title')}\"."
+                f"Signed in as {user.get('username')} ({roles_str}) • "
+                f'Ready for "{c_title}".'
             )
 
         action_buttons = [
@@ -193,27 +256,53 @@ def build_menu_view(app_state: dict, navigate):
             )
         ]
 
-        extra_nav_row = ft.Row(
-            [
+        extra_nav_buttons = []
+        if "user:create" in perms:
+            extra_nav_buttons.append(
+                ft.OutlinedButton(
+                    "Create User",
+                    expand=True,
+                    on_click=lambda e: navigate("users"),
+                )
+            )
+        if "course:create" in perms or "question:create" in perms:
+            extra_nav_buttons.append(
                 ft.OutlinedButton(
                     "Teacher Builder",
                     expand=True,
                     on_click=lambda e: navigate("teacher"),
-                ),
-            ],
-            spacing=8,
-        )
+                )
+            )
+        if "course:approve" in perms or "course:create" in perms:
+            extra_nav_buttons.append(
+                ft.OutlinedButton(
+                    "Quiz Studio",
+                    expand=True,
+                    on_click=lambda e: navigate("studio"),
+                )
+            )
+        if "audit:read" in perms or "audit:verify" in perms:
+            extra_nav_buttons.append(
+                ft.OutlinedButton(
+                    "Audit Log",
+                    expand=True,
+                    on_click=lambda e: navigate("audit"),
+                )
+            )
 
-        # Audit feed rows
+        extra_nav_row = ft.Row(extra_nav_buttons, spacing=8, wrap=True) if extra_nav_buttons else ft.Container()
+
         audit_rows = []
         for entry in audit_entries:
             is_allow = entry.get("decision") == "ALLOW"
+            actor_label = entry.get("actor_user_id") or entry.get("actor_role") or "System"
+            target_label = entry.get("resource_id") or entry.get("resource_type") or ""
             audit_rows.append(
                 ft.Container(
                     content=ft.Row(
                         [
                             ft.Text(
-                                f"{entry.get('actor', 'Unknown')}: {entry.get('action', '')} ({entry.get('target', '')})",
+                                f"{actor_label}: {entry.get('action', '')} ({target_label})",
                                 size=12,
                                 color="#27272a",
                                 expand=True,
@@ -234,12 +323,6 @@ def build_menu_view(app_state: dict, navigate):
                     border=ft.Border.all(1, "#e4e4e7"),
                 )
             )
-
-        def handle_reset(e):
-            fresh = store.reset_state()
-            app_state.clear()
-            app_state.update(fresh)
-            navigate("login")
 
         content_col.controls = [
             ft.Row([actor_pill, switch_user_btn], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
@@ -279,18 +362,17 @@ def build_menu_view(app_state: dict, navigate):
                 [
                     ft.Text("Recent RBAC Activity", size=12, weight=ft.FontWeight.BOLD, color="#1a1614"),
                     ft.TextButton(
-                        "Reset Demo Data",
-                        style=ft.ButtonStyle(color="#dc2626"),
-                        on_click=handle_reset,
+                        "Refresh",
+                        on_click=lambda e: rebuild_ui(),
                     ),
                 ],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
             ),
             ft.Column(audit_rows, spacing=6, tight=True)
             if audit_rows
-            else ft.Text("No audit entries yet.", size=12, color="#6b5344"),
+            else ft.Text("No audit entries visible.", size=12, color="#6b5344"),
         ]
-        if mounted:
+        if mounted and getattr(content_col, "page", None) is not None:
             content_col.update()
 
     rebuild_ui()

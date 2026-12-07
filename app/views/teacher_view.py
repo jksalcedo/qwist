@@ -1,34 +1,71 @@
-from datetime import datetime
 import flet as ft
-import store
+from app import db
+from app.errors import AppError
+from app.services import auth, courses, questions
 
-MIN_TUNNELS = 3
+MIN_TUNNELS = 2
 MAX_TUNNELS = 4
 LETTERS = ["A", "B", "C", "D"]
 
 
+def _get_conn(app_state: dict):
+    conn = app_state.get("conn") or app_state.get("db_conn")
+    if conn is None:
+        conn = db.connect()
+        app_state["conn"] = conn
+    return conn
+
+
 def build_teacher_view(app_state: dict, navigate):
-    current_user = store.get_current_user(app_state)
-    if not current_user:
+    conn = _get_conn(app_state)
+    token = app_state.get("token") or ""
+    if not token:
         navigate("login")
         return ft.Container()
 
-    quizzes = app_state.setdefault("quizzes", [])
-    if not quizzes:
-        quizzes.extend(store.get_default_state()["quizzes"])
+    try:
+        session = auth.resolve_session(conn, token)
+    except AppError:
+        navigate("login")
+        return ft.Container()
+
+    current_user = session["user"]
+    roles_label = ", ".join(session.get("roles") or []) or "User"
+    perms = set(session.get("permissions") or [])
+    can_create_course = "course:create" in perms
+    can_create_question = "question:create" in perms
+    can_delete_question = "question:delete" in perms
+
+    def safe_update(ctrl: ft.Control):
+        if getattr(ctrl, "page", None) is not None:
+            ctrl.update()
+
+    def fetch_courses() -> list[dict]:
+        try:
+            return courses.list_courses(conn, token)
+        except AppError:
+            return []
+
+    def fetch_questions(course_id: str | None) -> list[dict]:
+        if not course_id:
+            return []
+        try:
+            return courses.list_questions(conn, token, course_id)
+        except AppError:
+            return []
 
     actor_dot = ft.Container(
         width=10,
         height=10,
         border_radius=5,
-        bgcolor=current_user.get("dinoColor", "#f59e0b"),
+        bgcolor="#f59e0b",
     )
     actor_pill = ft.Container(
         content=ft.Row(
             [
                 actor_dot,
                 ft.Text(
-                    f"{current_user.get('name')} • {current_user.get('role')}",
+                    f"{current_user.get('display_name') or current_user.get('username')} • {roles_label}",
                     size=12,
                     weight=ft.FontWeight.W_600,
                     color="#1a1614",
@@ -51,29 +88,30 @@ def build_teacher_view(app_state: dict, navigate):
         border=ft.Border.all(2, "#1a1614"),
     )
     selected_course_meta = ft.Text(
-        "Showing all questions in this course",
+        "Showing questions in this course",
         size=12,
         color="#6b5344",
     )
 
     target_quiz_select = ft.Dropdown(
-        label="Target Course / Quiz",
+        label="Target Course",
         bgcolor="#ffffff",
         color="#1a1614",
         expand=True,
     )
     new_course_title_input = ft.TextField(
-        label="New Course Title",
+        label="New Draft Course Title",
         hint_text="e.g., Networking Basics 101",
         bgcolor="#ffffff",
         color="#1a1614",
         expand=True,
     )
     create_course_btn = ft.Button(
-        "Create Course",
+        "Create Draft",
         bgcolor="#18181b",
         color="#ffffff",
         height=44,
+        disabled=not can_create_course,
     )
     new_course_box = ft.Row(
         [new_course_title_input, create_course_btn],
@@ -89,12 +127,13 @@ def build_teacher_view(app_state: dict, navigate):
         color="#1a1614",
     )
     tunnel_count_select = ft.Dropdown(
-        label="Number of Tunnels (Min 3, Max 4)",
+        label="Number of Tunnels (Min 2, Max 4)",
         value="3",
         bgcolor="#ffffff",
         color="#1a1614",
         expand=True,
         options=[
+            ft.dropdown.Option("2", "2 Tunnels (A - B)"),
             ft.dropdown.Option("3", "3 Tunnels (A - C)"),
             ft.dropdown.Option("4", "4 Tunnels (A - D)"),
         ],
@@ -112,6 +151,7 @@ def build_teacher_view(app_state: dict, navigate):
         bgcolor="#18181b",
         color="#ffffff",
         height=44,
+        disabled=not can_create_question,
     )
 
     feedback_text = ft.Text("", size=12, weight=ft.FontWeight.W_600, visible=False)
@@ -143,32 +183,34 @@ def build_teacher_view(app_state: dict, navigate):
         try:
             num = int(val)
         except (TypeError, ValueError):
-            return MIN_TUNNELS
+            return 3
         return min(MAX_TUNNELS, max(MIN_TUNNELS, num))
 
-    def get_selected_quiz() -> dict | None:
-        course_list = app_state.get("quizzes") or []
+    def get_selected_course() -> dict | None:
+        course_list = fetch_courses()
         if not course_list:
             return None
-        chosen_id = target_quiz_select.value or app_state.get("activeQuizId")
-        for q in course_list:
-            if q.get("id") == chosen_id:
-                return q
+        chosen_id = target_quiz_select.value or app_state.get("activeQuizId") or app_state.get("activeFolderId")
+        for c in course_list:
+            if c.get("id") == chosen_id:
+                return c
         return course_list[0]
 
     def refresh_course_dropdown():
-        course_list = app_state.get("quizzes") or []
-        active_id = app_state.get("activeQuizId")
+        course_list = fetch_courses()
+        active_id = app_state.get("activeQuizId") or app_state.get("activeFolderId")
         target_quiz_select.options = [
             ft.dropdown.Option(
-                q["id"],
-                f"{q.get('title', 'Course')} ({len(q.get('questions') or [])} Qs • {q.get('status', 'DRAFT')})",
+                c["id"],
+                f"{c.get('title', 'Course')} ({c.get('status', 'DRAFT')})",
             )
-            for q in course_list
+            for c in course_list
         ]
         if course_list:
-            valid_ids = {q["id"] for q in course_list}
+            valid_ids = {c["id"] for c in course_list}
             target_quiz_select.value = active_id if active_id in valid_ids else course_list[0]["id"]
+        else:
+            target_quiz_select.value = None
 
     def rebuild_tunnel_inputs(e=None, update_ui: bool = True):
         count = clamp_tunnel_count(tunnel_count_select.value)
@@ -200,15 +242,15 @@ def build_teacher_view(app_state: dict, navigate):
             )
 
         correct_tunnel_select.value = str(min(prev_correct, count - 1))
-        if update_ui and root_container.page:
-            tunnel_inputs_col.update()
-            correct_tunnel_select.update()
+        if update_ui:
+            safe_update(tunnel_inputs_col)
+            safe_update(correct_tunnel_select)
 
     def refresh_question_list():
-        quiz = get_selected_quiz()
+        course = get_selected_course()
         questions_list_col.controls.clear()
 
-        if not quiz:
+        if not course:
             question_count_pill.content.value = "0 Questions"
             selected_course_meta.value = "No course selected"
             questions_list_col.controls.append(
@@ -216,14 +258,13 @@ def build_teacher_view(app_state: dict, navigate):
             )
             return
 
-        app_state["activeQuizId"] = quiz["id"]
-        app_state["activeFolderId"] = quiz["id"]
-        store.save_state(app_state)
+        app_state["activeQuizId"] = course["id"]
+        app_state["activeFolderId"] = course["id"]
 
-        q_list = quiz.setdefault("questions", [])
+        q_list = fetch_questions(course["id"])
         total = len(q_list)
         question_count_pill.content.value = f"{total} {'Question' if total == 1 else 'Questions'}"
-        selected_course_meta.value = f"{quiz.get('title')} • {quiz.get('status', 'DRAFT')} • {total} total"
+        selected_course_meta.value = f"{course.get('title')} • {course.get('status', 'DRAFT')} • {total} total"
 
         if total == 0:
             questions_list_col.controls.append(
@@ -243,31 +284,42 @@ def build_teacher_view(app_state: dict, navigate):
             return
 
         for q_idx, q in enumerate(q_list):
-            tunnels = q.get("tunnels") or q.get("options") or []
-            correct_idx = q.get("correct", q.get("correctIndex", 0))
-
-            def on_remove_q(e, idx=q_idx, target_quiz=quiz):
-                if not store.has_perm(app_state, "quiz:create"):
-                    show_feedback(f"{current_user.get('role')} lacks permission to edit questions.", "err")
-                    root_container.update()
-                    return
-                target_quiz["questions"].pop(idx)
-                store.record_audit(
-                    app_state,
-                    "QUESTION_DELETE",
-                    target_quiz.get("title", "Course"),
-                    "ALLOW",
-                    f"Removed Q{idx + 1}",
+            tunnels = q.get("options") or []
+            correct_idx = q.get("correct_index")
+            row_top = [
+                ft.Text(
+                    f"Q{q_idx + 1}. {q.get('prompt', '')}",
+                    size=12,
+                    weight=ft.FontWeight.BOLD,
+                    color="#1a1614",
+                    expand=True,
                 )
-                store.save_state(app_state)
-                refresh_course_dropdown()
-                refresh_question_list()
-                show_feedback(f"Removed Q{idx + 1}.", "info")
-                root_container.update()
+            ]
+
+            if can_delete_question and course.get("status") == "DRAFT":
+                def on_remove_q(e, q_id=q["id"], q_num=q_idx + 1):
+                    try:
+                        questions.delete_question(conn, token, q_id)
+                    except AppError as exc:
+                        show_feedback(str(exc), "err")
+                        safe_update(root_container)
+                        return
+                    refresh_course_dropdown()
+                    refresh_question_list()
+                    show_feedback(f"Removed Q{q_num}.", "info")
+                    safe_update(root_container)
+
+                row_top.append(
+                    ft.TextButton(
+                        "Remove",
+                        style=ft.ButtonStyle(color="#dc2626"),
+                        on_click=on_remove_q,
+                    )
+                )
 
             option_chips = []
             for t_idx, label in enumerate(tunnels):
-                is_safe = t_idx == correct_idx
+                is_safe = isinstance(correct_idx, int) and t_idx == correct_idx
                 letter = LETTERS[t_idx] if t_idx < len(LETTERS) else str(t_idx + 1)
                 option_chips.append(
                     ft.Container(
@@ -288,23 +340,7 @@ def build_teacher_view(app_state: dict, navigate):
                 ft.Container(
                     content=ft.Column(
                         [
-                            ft.Row(
-                                [
-                                    ft.Text(
-                                        f"Q{q_idx + 1}. {q.get('prompt', '')}",
-                                        size=12,
-                                        weight=ft.FontWeight.BOLD,
-                                        color="#1a1614",
-                                        expand=True,
-                                    ),
-                                    ft.TextButton(
-                                        "Remove",
-                                        style=ft.ButtonStyle(color="#dc2626"),
-                                        on_click=on_remove_q,
-                                    ),
-                                ],
-                                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                            ),
+                            ft.Row(row_top, alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
                             ft.Row(option_chips, wrap=True, spacing=6, run_spacing=6),
                         ],
                         spacing=8,
@@ -319,62 +355,36 @@ def build_teacher_view(app_state: dict, navigate):
 
     def handle_toggle_new_course(e):
         new_course_box.visible = not new_course_box.visible
-        new_course_box.update()
+        safe_update(new_course_box)
 
     def handle_create_course(e):
-        if not store.has_perm(app_state, "quiz:create"):
-            store.record_audit(
-                app_state,
-                "QUIZ_CREATE",
-                "New Course",
-                "DENY",
-                f"{current_user.get('role')} lacks quiz:create",
-            )
-            show_feedback(f"{current_user.get('role')} lacks quiz:create permission!", "err")
-            root_container.update()
-            return
-
         title = (new_course_title_input.value or "").strip()
         if not title:
             show_feedback("Enter a course title first.", "err")
-            root_container.update()
+            safe_update(root_container)
             return
 
-        new_quiz = {
-            "id": f"quiz_{int(datetime.now().timestamp() * 1000)}",
-            "title": title,
-            "status": "PUBLISHED",
-            "author": current_user.get("name", "Teacher"),
-            "questions": [],
-        }
-        app_state.setdefault("quizzes", []).append(new_quiz)
-        app_state["activeQuizId"] = new_quiz["id"]
-        app_state["activeFolderId"] = new_quiz["id"]
-        store.record_audit(app_state, "QUIZ_CREATE", title, "ALLOW", "Created new empty course")
-        store.save_state(app_state)
+        try:
+            created = courses.create_course(conn, token, title=title)
+        except AppError as exc:
+            show_feedback(str(exc), "err")
+            safe_update(root_container)
+            return
 
+        app_state["activeQuizId"] = created["id"]
+        app_state["activeFolderId"] = created["id"]
         new_course_title_input.value = ""
         new_course_box.visible = False
         refresh_course_dropdown()
         refresh_question_list()
-        show_feedback(f'Created "{title}" — now add unlimited questions!', "ok")
-        root_container.update()
+        show_feedback(f'Created draft "{title}" — now add questions!', "ok")
+        safe_update(root_container)
 
     def handle_add_question(e):
-        if not store.has_perm(app_state, "quiz:create"):
-            store.record_audit(
-                app_state,
-                "QUESTION_ADD",
-                "Form Submit",
-                "DENY",
-                f"{current_user.get('role')} lacks quiz:create",
-            )
-            show_feedback(f"{current_user.get('role')} lacks quiz:create permission!", "err")
-            root_container.update()
-            return
-
-        quiz = get_selected_quiz()
-        if not quiz:
+        course = get_selected_course()
+        if not course:
+            show_feedback("Select or create a course first.", "err")
+            safe_update(root_container)
             return
 
         prompt = (question_prompt_input.value or "").strip()
@@ -386,51 +396,58 @@ def build_teacher_view(app_state: dict, navigate):
         ]
 
         if not prompt or len(tunnels) < MIN_TUNNELS or len(tunnels) > MAX_TUNNELS or any(not t for t in tunnels):
-            show_feedback("Please fill in the question and all 3-4 tunnel answers.", "err")
-            root_container.update()
+            show_feedback("Please fill in the question and all tunnel answers.", "err")
+            safe_update(root_container)
             return
 
         correct = min(count - 1, max(0, int(correct_tunnel_select.value or 0)))
-        q_list = quiz.setdefault("questions", [])
-        q_list.append({"prompt": prompt, "tunnels": tunnels, "correct": correct})
 
-        store.record_audit(
-            app_state,
-            "QUESTION_ADD",
-            quiz.get("title", "Course"),
-            "ALLOW",
-            f"Added Q{len(q_list)} ({count} tunnels)",
-        )
-        store.save_state(app_state)
+        try:
+            questions.create_question(
+                conn,
+                token,
+                course["id"],
+                prompt=prompt,
+                options=tunnels,
+                correct_index=correct,
+            )
+        except AppError as exc:
+            show_feedback(str(exc), "err")
+            safe_update(root_container)
+            return
 
         question_prompt_input.value = ""
         for tf in tunnel_inputs_col.controls:
             if isinstance(tf, ft.TextField):
                 tf.value = ""
 
+        updated_qs = fetch_questions(course["id"])
         refresh_course_dropdown()
         refresh_question_list()
-        show_feedback(f'Added Question #{len(q_list)} to "{quiz.get("title")}"!', "ok")
-        root_container.update()
+        show_feedback(f'Added Question #{len(updated_qs)} to "{course.get("title")}"!', "ok")
+        safe_update(root_container)
 
     def handle_play_course(e):
-        quiz = get_selected_quiz()
-        if not quiz or not (quiz.get("questions") or []):
-            show_feedback("Add at least 1 question before playing this course!", "err")
-            root_container.update()
+        course = get_selected_course()
+        if not course:
+            show_feedback("Select a course first!", "err")
+            safe_update(root_container)
             return
-        app_state["activeQuizId"] = quiz["id"]
-        app_state["activeFolderId"] = quiz["id"]
-        store.save_state(app_state)
+        q_list = fetch_questions(course["id"])
+        if not q_list:
+            show_feedback("Add at least 1 question before playing this course!", "err")
+            safe_update(root_container)
+            return
+        app_state["activeQuizId"] = course["id"]
+        app_state["activeFolderId"] = course["id"]
         navigate("game")
 
     def handle_course_change(e):
         if target_quiz_select.value:
             app_state["activeQuizId"] = target_quiz_select.value
             app_state["activeFolderId"] = target_quiz_select.value
-            store.save_state(app_state)
         refresh_question_list()
-        root_container.update()
+        safe_update(root_container)
 
     tunnel_count_select.on_change = rebuild_tunnel_inputs
     target_quiz_select.on_change = handle_course_change
@@ -452,7 +469,7 @@ def build_teacher_view(app_state: dict, navigate):
                             [
                                 ft.Text("Add Question to Course", size=18, weight=ft.FontWeight.BOLD, color="#1a1614"),
                                 ft.Text(
-                                    "Add as many questions as you want (3 or 4 tunnels per question).",
+                                    "Add questions to draft courses (2 to 4 tunnels per question).",
                                     size=12,
                                     color="#6b5344",
                                 ),

@@ -1,22 +1,66 @@
-from datetime import datetime
 import flet as ft
-import store
+from app import db
+from app.errors import AppError
+from app.services import auth, courses, questions
 
-MIN_TUNNELS = 3
+MIN_TUNNELS = 2
 MAX_TUNNELS = 4
 LETTERS = ["A", "B", "C", "D"]
 SAMPLE_PLACEHOLDERS = ["ECB Mode", "AES-GCM", "CBC Mode", "CTR Mode"]
 
 
-def build_rbac_view(app_state: dict, navigate):
-    app_state.setdefault("users", [])
+def _get_conn(app_state: dict):
+    conn = app_state.get("conn") or app_state.get("db_conn")
+    if conn is None:
+        conn = db.connect()
+        app_state["conn"] = conn
+    return conn
 
-    quizzes = app_state.setdefault("quizzes", [])
-    if not quizzes:
-        quizzes.extend(store.get_default_state()["quizzes"])
+
+def build_rbac_view(app_state: dict, navigate):
+    conn = _get_conn(app_state)
+    token = app_state.get("token") or ""
+    if not token:
+        navigate("login")
+        return ft.Container()
+
+    try:
+        session = auth.resolve_session(conn, token)
+    except AppError:
+        navigate("login")
+        return ft.Container()
+
+    actor = session["user"]
+    roles_label = ", ".join(session.get("roles") or []) or "User"
+    perms = set(session.get("permissions") or [])
+    can_create_course = "course:create" in perms
+    can_create_question = "question:create" in perms
+    can_delete_question = "question:delete" in perms
+    can_approve_course = "course:approve" in perms
+
+    def safe_update(ctrl: ft.Control):
+        if getattr(ctrl, "page", None) is not None:
+            ctrl.update()
+
+    def fetch_courses() -> list[dict]:
+        try:
+            return courses.list_courses(conn, token)
+        except AppError:
+            return []
+
+    def fetch_questions(course_id: str) -> list[dict]:
+        try:
+            return courses.list_questions(conn, token, course_id)
+        except AppError:
+            return []
 
     actor_dot = ft.Container(width=10, height=10, border_radius=5, bgcolor="#f59e0b")
-    actor_badge = ft.Text("Guest • No User", size=12, weight=ft.FontWeight.W_600, color="#1a1614")
+    actor_badge = ft.Text(
+        f"{actor.get('display_name') or actor.get('username')} • {roles_label}",
+        size=12,
+        weight=ft.FontWeight.W_600,
+        color="#1a1614",
+    )
     actor_pill = ft.Container(
         content=ft.Row([actor_dot, actor_badge], spacing=8, tight=True),
         bgcolor="#ffffff",
@@ -24,8 +68,6 @@ def build_rbac_view(app_state: dict, navigate):
         border_radius=20,
         border=ft.Border.all(2, "#1a1614"),
     )
-
-    role_buttons_row = ft.Row(wrap=True, spacing=8, run_spacing=8)
 
     course_title_input = ft.TextField(
         label="Course Title",
@@ -37,12 +79,13 @@ def build_rbac_view(app_state: dict, navigate):
     existing_courses_chips = ft.Row(wrap=True, spacing=6, run_spacing=6)
 
     tunnel_count_select = ft.Dropdown(
-        label="Tunnels (Min 3, Max 4)",
+        label="Tunnels (Min 2, Max 4)",
         value="3",
         bgcolor="#ffffff",
         color="#1a1614",
         width=200,
         options=[
+            ft.dropdown.Option("2", "2 Tunnels (A-B)"),
             ft.dropdown.Option("3", "3 Tunnels (A-C)"),
             ft.dropdown.Option("4", "4 Tunnels (A-D)"),
         ],
@@ -66,6 +109,7 @@ def build_rbac_view(app_state: dict, navigate):
         bgcolor="#18181b",
         color="#ffffff",
         height=42,
+        disabled=not (can_create_course or can_create_question),
     )
     clear_prompt_btn = ft.OutlinedButton("Clear Question", height=42)
 
@@ -94,58 +138,8 @@ def build_rbac_view(app_state: dict, navigate):
         try:
             n = int(val)
         except (TypeError, ValueError):
-            return MIN_TUNNELS
+            return 3
         return min(MAX_TUNNELS, max(MIN_TUNNELS, n))
-
-    def can_write_quiz() -> bool:
-        return store.has_perm(app_state, "quiz:create") or store.has_perm(app_state, "quiz:write")
-
-    def can_approve_quiz() -> bool:
-        return store.has_perm(app_state, "quiz:approve")
-
-    def refresh_top_and_roles():
-        user_list = app_state.get("users") or []
-        actor = store.get_current_user(app_state)
-        if actor:
-            actor_dot.bgcolor = actor.get("dinoColor", "#f59e0b")
-            actor_badge.value = f"{actor.get('name')} • {actor.get('role')}"
-        else:
-            actor_dot.bgcolor = "#a1a1aa"
-            actor_badge.value = "Guest • No User"
-
-        role_buttons_row.controls.clear()
-        if not user_list:
-            role_buttons_row.controls.append(
-                ft.Text("No users created yet. Create an account on the login screen.", size=12, color="#71717a")
-            )
-            return
-
-        for u in user_list:
-            is_selected = app_state.get("currentUserId") == u.get("id")
-
-            def on_switch_role(e, target_user=u):
-                app_state["currentUserId"] = target_user["id"]
-                store.record_audit(
-                    app_state,
-                    "ROLE_SWITCH",
-                    f"{target_user.get('name')} ({target_user.get('role')})",
-                    "ALLOW",
-                    "Switched active role",
-                )
-                store.save_state(app_state)
-                refresh_all()
-                show_toast(f"Switched role to {target_user.get('name')} ({target_user.get('role')})", "info")
-                if root_container.page:
-                    root_container.update()
-
-            role_buttons_row.controls.append(
-                ft.Button(
-                    f"{u.get('name')} ({u.get('role')})",
-                    bgcolor="#18181b" if is_selected else "#ffffff",
-                    color="#ffffff" if is_selected else "#1a1614",
-                    on_click=on_switch_role,
-                )
-            )
 
     def rebuild_tunnel_inputs(e=None, update_ui: bool = True):
         count = clamp_tunnel_count(tunnel_count_select.value)
@@ -175,61 +169,64 @@ def build_rbac_view(app_state: dict, navigate):
             correct_tunnel_select.options.append(ft.dropdown.Option(str(i), f"Tunnel {letter}"))
 
         correct_tunnel_select.value = str(min(prev_correct, count - 1))
-        if update_ui and root_container.page:
-            tunnel_fields_col.update()
-            correct_tunnel_select.update()
+        if update_ui:
+            safe_update(tunnel_fields_col)
+            safe_update(correct_tunnel_select)
 
     def refresh_catalog():
-        course_list = app_state.get("quizzes") or []
-        actor = store.get_current_user(app_state) or {"name": "Guest"}
-        admin_allowed = can_approve_quiz()
+        course_list = fetch_courses()
+        active_id = app_state.get("activeQuizId") or app_state.get("activeFolderId")
 
         existing_courses_chips.controls.clear()
-        for q in course_list:
-            title_val = q.get("title", "")
+        for c in course_list:
+            title_val = c.get("title", "")
 
             def on_pick_title(e, t=title_val):
                 course_title_input.value = t
-                course_title_input.update()
+                safe_update(course_title_input)
 
             existing_courses_chips.controls.append(
                 ft.OutlinedButton(title_val, on_click=on_pick_title)
             )
 
         catalog_list_col.controls.clear()
-        for quiz in course_list:
-            q_id = quiz.get("id")
-            is_published = quiz.get("status") == "PUBLISHED"
+        if not course_list:
+            catalog_list_col.controls.append(
+                ft.Text("No courses visible in catalog.", size=12, color="#71717a")
+            )
+            return
+
+        for course in course_list:
+            c_id = course.get("id")
+            is_published = course.get("status") == "PUBLISHED"
             is_draft = not is_published
-            is_active = app_state.get("activeQuizId") == q_id
-            q_questions = quiz.setdefault("questions", [])
-            q_count = len(q_questions)
+            is_active = active_id == c_id
+            q_list = fetch_questions(c_id)
+            q_count = len(q_list)
 
             action_controls = []
 
-            def on_add_q_to_course(e, title_str=quiz.get("title", "")):
-                course_title_input.value = title_str
-                show_toast(f'Adding next question to "{title_str}"', "info")
-                if root_container.page:
-                    root_container.update()
+            if can_create_question and is_draft:
+                def on_add_q_to_course(e, title_str=course.get("title", ""), target_id=c_id):
+                    course_title_input.value = title_str
+                    app_state["activeQuizId"] = target_id
+                    app_state["activeFolderId"] = target_id
+                    show_toast(f'Adding next question to "{title_str}"', "info")
+                    safe_update(root_container)
 
-            action_controls.append(ft.OutlinedButton("+ Add Q", on_click=on_add_q_to_course))
+                action_controls.append(ft.OutlinedButton("+ Add Q", on_click=on_add_q_to_course))
 
-            if is_draft and admin_allowed:
-                def on_approve(e, target_quiz=quiz):
-                    target_quiz["status"] = "PUBLISHED"
-                    store.record_audit(
-                        app_state,
-                        "QUIZ_APPROVE",
-                        target_quiz.get("title", "Course"),
-                        "ALLOW",
-                        f"Approved by {actor.get('name')}",
-                    )
-                    store.save_state(app_state)
+            if is_draft and can_approve_course and course.get("owner_id") != actor.get("id"):
+                def on_approve(e, target_course=course):
+                    try:
+                        courses.approve_course(conn, token, target_course["id"])
+                    except AppError as exc:
+                        show_toast(str(exc), "err")
+                        safe_update(root_container)
+                        return
                     refresh_catalog()
-                    show_toast(f'Approved "{target_quiz.get("title")}"!', "ok")
-                    if root_container.page:
-                        root_container.update()
+                    show_toast(f'Approved "{target_course.get("title")}"!', "ok")
+                    safe_update(root_container)
 
                 action_controls.append(
                     ft.Button(
@@ -240,43 +237,12 @@ def build_rbac_view(app_state: dict, navigate):
                     )
                 )
 
-            if is_draft:
-                def on_delete_draft(e, target_id=q_id, target_title=quiz.get("title", "Draft")):
-                    idx = next((i for i, item in enumerate(course_list) if item.get("id") == target_id), -1)
-                    if idx == -1:
-                        return
-                    course_list.pop(idx)
-                    if app_state.get("activeQuizId") == target_id and course_list:
-                        app_state["activeQuizId"] = course_list[0]["id"]
-                    store.record_audit(
-                        app_state,
-                        "DRAFT_DELETE",
-                        target_title,
-                        "ALLOW",
-                        "Deleted unapproved draft",
-                    )
-                    store.save_state(app_state)
-                    refresh_catalog()
-                    show_toast(f'Deleted unapproved draft "{target_title}"', "info")
-                    if root_container.page:
-                        root_container.update()
-
-                action_controls.append(
-                    ft.OutlinedButton(
-                        "Delete Draft",
-                        style=ft.ButtonStyle(color="#dc2626"),
-                        on_click=on_delete_draft,
-                    )
-                )
-
-            def on_select_course(e, target_id=q_id, target_title=quiz.get("title", "Course")):
+            def on_select_course(e, target_id=c_id, target_title=course.get("title", "Course")):
                 app_state["activeQuizId"] = target_id
                 app_state["activeFolderId"] = target_id
-                store.save_state(app_state)
                 refresh_catalog()
                 show_toast(f'Selected "{target_title}"', "info")
-                if root_container.page:
-                    root_container.update()
+                safe_update(root_container)
 
             action_controls.append(
                 ft.Button(
@@ -288,28 +254,32 @@ def build_rbac_view(app_state: dict, navigate):
             )
 
             question_rows = []
-            for q_idx, q in enumerate(q_questions):
-                q_tunnels = q.get("tunnels") or q.get("options") or []
-                c_idx = q.get("correct", q.get("correctIndex", 0))
-                letter = LETTERS[c_idx] if 0 <= c_idx < len(LETTERS) else "A"
+            for q_idx, q in enumerate(q_list):
+                q_tunnels = q.get("options") or []
+                c_idx = q.get("correct_index")
+                letter = LETTERS[c_idx] if isinstance(c_idx, int) and 0 <= c_idx < len(LETTERS) else "?"
+                ans_text = f" • Ans: {letter}" if c_idx is not None else ""
 
                 row_items = [
                     ft.Text(
-                        f"Q{q_idx + 1}: {q.get('prompt', '')} ({len(q_tunnels)} tunnels • Ans: {letter})",
+                        f"Q{q_idx + 1}: {q.get('prompt', '')} ({len(q_tunnels)} tunnels{ans_text})",
                         size=12,
                         color="#52525b",
                         expand=True,
                     )
                 ]
 
-                if is_draft and q_count > 1:
-                    def on_remove_question(e, idx_to_del=q_idx, target_quiz=quiz):
-                        target_quiz["questions"].pop(idx_to_del)
-                        store.save_state(app_state)
+                if is_draft and can_delete_question:
+                    def on_remove_question(e, q_id=q["id"], q_num=q_idx + 1, target_title=course.get("title", "Course")):
+                        try:
+                            questions.delete_question(conn, token, q_id)
+                        except AppError as exc:
+                            show_toast(str(exc), "err")
+                            safe_update(root_container)
+                            return
                         refresh_catalog()
-                        show_toast(f'Removed Q{idx_to_del + 1} from "{target_quiz.get("title")}"', "info")
-                        if root_container.page:
-                            root_container.update()
+                        show_toast(f'Removed Q{q_num} from "{target_title}"', "info")
+                        safe_update(root_container)
 
                     row_items.append(
                         ft.TextButton(
@@ -335,10 +305,10 @@ def build_rbac_view(app_state: dict, navigate):
                             [
                                 ft.Row(
                                     [
-                                        ft.Text(quiz.get("title", "Course"), size=14, weight=ft.FontWeight.BOLD, color="#18181b"),
+                                        ft.Text(course.get("title", "Course"), size=14, weight=ft.FontWeight.BOLD, color="#18181b"),
                                         ft.Container(
                                             content=ft.Text(
-                                                quiz.get("status", "DRAFT"),
+                                                course.get("status", "DRAFT"),
                                                 size=10,
                                                 weight=ft.FontWeight.BOLD,
                                                 color="#065f46" if is_published else "#92400e",
@@ -359,7 +329,7 @@ def build_rbac_view(app_state: dict, navigate):
                                     wrap=True,
                                 ),
                                 ft.Text(
-                                    f"{q_count} {'Chamber' if q_count == 1 else 'Chambers'} • Author: {quiz.get('author', 'system')}",
+                                    f"{q_count} {'Chamber' if q_count == 1 else 'Chambers'} • Owner: {course.get('owner_id', 'system')}",
                                     size=12,
                                     color="#71717a",
                                 ),
@@ -388,20 +358,6 @@ def build_rbac_view(app_state: dict, navigate):
             )
 
     def handle_save_question(e):
-        actor = store.get_current_user(app_state) or {"role": "Guest", "name": "Guest"}
-
-        if not can_write_quiz():
-            store.record_audit(
-                app_state,
-                "QUIZ_WRITE",
-                "Create Quiz",
-                "DENY",
-                f"{actor.get('role')} lacks quiz:write",
-            )
-            show_toast(f"{actor.get('role')} lacks quiz:write permission! Switch to Teacher.", "err")
-            root_container.update()
-            return
-
         title = (course_title_input.value or "").strip()
         prompt = (question_prompt_input.value or "").strip()
         count = clamp_tunnel_count(tunnel_count_select.value)
@@ -413,75 +369,66 @@ def build_rbac_view(app_state: dict, navigate):
         correct = min(count - 1, max(0, int(correct_tunnel_select.value or 0)))
 
         if not title or not prompt or len(tunnels) < MIN_TUNNELS or len(tunnels) > MAX_TUNNELS or any(not t for t in tunnels):
-            show_toast("Fill in the Course Title, Question Prompt, and all 3-4 tunnels.", "err")
-            root_container.update()
+            show_toast("Fill in the Course Title, Question Prompt, and all tunnel choices.", "err")
+            safe_update(root_container)
             return
 
-        new_question = {"prompt": prompt, "tunnels": tunnels, "correct": correct}
+        course_list = fetch_courses()
         existing_course = next(
-            (q for q in quizzes if (q.get("title") or "").strip().lower() == title.lower()),
+            (c for c in course_list if (c.get("title") or "").strip().lower() == title.lower()),
             None,
         )
 
-        if existing_course:
-            existing_course.setdefault("questions", []).append(new_question)
-            app_state["activeQuizId"] = existing_course["id"]
-            app_state["activeFolderId"] = existing_course["id"]
-            store.record_audit(
-                app_state,
-                "QUESTION_APPEND",
-                existing_course["title"],
-                "ALLOW",
-                f"Added Q{len(existing_course['questions'])} ({count} tunnels)",
-            )
-            show_toast(f'Added Q{len(existing_course["questions"])} into "{existing_course["title"]}"!', "ok")
-        else:
-            created = {
-                "id": f"quiz_{int(datetime.now().timestamp() * 1000)}",
-                "title": title,
-                "status": "DRAFT",
-                "author": actor.get("name", "Teacher"),
-                "questions": [new_question],
-            }
-            quizzes.append(created)
-            app_state["activeQuizId"] = created["id"]
-            app_state["activeFolderId"] = created["id"]
-            store.record_audit(
-                app_state,
-                "DRAFT_CREATE",
-                title,
-                "ALLOW",
-                f"Created draft with 1st question ({count} tunnels)",
-            )
-            show_toast(f'Created draft "{title}" — keep the same Course Title to add more questions!', "ok")
+        try:
+            if existing_course:
+                target_course_id = existing_course["id"]
+                created_new = False
+            else:
+                created = courses.create_course(conn, token, title=title)
+                target_course_id = created["id"]
+                created_new = True
 
-        store.save_state(app_state)
+            questions.create_question(
+                conn,
+                token,
+                target_course_id,
+                prompt=prompt,
+                options=tunnels,
+                correct_index=correct,
+            )
+        except AppError as exc:
+            show_toast(str(exc), "err")
+            safe_update(root_container)
+            return
 
+        app_state["activeQuizId"] = target_course_id
+        app_state["activeFolderId"] = target_course_id
         question_prompt_input.value = ""
         for tf in tunnel_fields_col.controls:
             if isinstance(tf, ft.TextField):
                 tf.value = ""
 
         refresh_catalog()
-        root_container.update()
+        if created_new:
+            show_toast(f'Created draft "{title}" and added 1st question!', "ok")
+        else:
+            q_total = len(fetch_questions(target_course_id))
+            show_toast(f'Added Q{q_total} into "{title}"!', "ok")
+        safe_update(root_container)
 
     def handle_clear_prompt(e):
         question_prompt_input.value = ""
         for tf in tunnel_fields_col.controls:
             if isinstance(tf, ft.TextField):
                 tf.value = ""
-        root_container.update()
-
-    def refresh_all():
-        refresh_top_and_roles()
-        rebuild_tunnel_inputs(update_ui=False)
-        refresh_catalog()
+        safe_update(root_container)
 
     tunnel_count_select.on_change = rebuild_tunnel_inputs
     save_question_btn.on_click = handle_save_question
     clear_prompt_btn.on_click = handle_clear_prompt
 
-    refresh_all()
+    rebuild_tunnel_inputs(update_ui=False)
+    refresh_catalog()
 
     page_col = ft.Column(
         [
@@ -506,27 +453,13 @@ def build_rbac_view(app_state: dict, navigate):
             ft.Container(
                 content=ft.Column(
                     [
-                        ft.Text("Active Role", size=12, weight=ft.FontWeight.W_500, color="#71717a"),
-                        role_buttons_row,
-                    ],
-                    spacing=8,
-                    tight=True,
-                ),
-                bgcolor="#ffffff",
-                padding=18,
-                border_radius=20,
-                border=ft.Border.all(1, "#e4e4e7"),
-            ),
-            ft.Container(
-                content=ft.Column(
-                    [
                         ft.Row(
                             [
                                 ft.Column(
                                     [
                                         ft.Text("Create Quiz", size=18, weight=ft.FontWeight.BOLD, color="#18181b"),
                                         ft.Text(
-                                            "Use the same Course Title to add unlimited questions into one catalog.",
+                                            "Use the same Course Title to add questions into a draft course.",
                                             size=12,
                                             color="#71717a",
                                         ),
@@ -534,7 +467,7 @@ def build_rbac_view(app_state: dict, navigate):
                                     spacing=2,
                                     tight=True,
                                 ),
-                                ft.Text("Teacher (quiz:write)", size=12, color="#a1a1aa"),
+                                ft.Text("Teacher (course:create / question:create)", size=12, color="#a1a1aa"),
                             ],
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                         ),
@@ -565,7 +498,7 @@ def build_rbac_view(app_state: dict, navigate):
                         ft.Row(
                             [
                                 ft.Text("Course Catalog", size=18, weight=ft.FontWeight.BOLD, color="#18181b"),
-                                ft.Text("Admin (quiz:approve)", size=12, color="#a1a1aa"),
+                                ft.Text("Admin (course:approve)", size=12, color="#a1a1aa"),
                             ],
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                         ),

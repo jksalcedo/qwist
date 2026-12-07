@@ -1,16 +1,46 @@
-import hashlib
-import json
 import flet as ft
-import store
+from app import db
+from app.errors import AppError
+from app.services import audit as audit_service
+from app.services import auth
+
+
+def _get_conn(app_state: dict):
+    conn = app_state.get("conn") or app_state.get("db_conn")
+    if conn is None:
+        conn = db.connect()
+        app_state["conn"] = conn
+    return conn
 
 
 def build_audit_view(app_state: dict, navigate):
-    app_state.setdefault("users", [])
+    conn = _get_conn(app_state)
+    token = app_state.get("token") or ""
+    if not token:
+        navigate("login")
+        return ft.Container()
 
-    filter_state = {"decision": "ALL"}  # "ALL" | "ALLOW" | "DENY"
+    try:
+        session = auth.resolve_session(conn, token)
+    except AppError:
+        navigate("login")
+        return ft.Container()
+
+    actor = session["user"]
+    roles_label = ", ".join(session.get("roles") or []) or "User"
+    perms = set(session.get("permissions") or [])
+    can_read_audit = "audit:read" in perms
+    can_verify_audit = "audit:verify" in perms
+
+    filter_state = {"decision": "ALL"}
 
     actor_dot = ft.Container(width=10, height=10, border_radius=5, bgcolor="#06b6d4")
-    actor_badge = ft.Text("Guest • No User", size=12, weight=ft.FontWeight.W_600, color="#1a1614")
+    actor_badge = ft.Text(
+        f"{actor.get('display_name') or actor.get('username')} • {roles_label}",
+        size=12,
+        weight=ft.FontWeight.W_600,
+        color="#1a1614",
+    )
     actor_pill = ft.Container(
         content=ft.Row([actor_dot, actor_badge], spacing=8, tight=True),
         bgcolor="#ffffff",
@@ -18,8 +48,6 @@ def build_audit_view(app_state: dict, navigate):
         border_radius=20,
         border=ft.Border.all(2, "#1a1614"),
     )
-
-    role_buttons_row = ft.Row(wrap=True, spacing=8, run_spacing=8)
 
     total_count_text = ft.Text("0", size=22, weight=ft.FontWeight.BOLD, color="#18181b")
     allow_count_text = ft.Text("0", size=22, weight=ft.FontWeight.BOLD, color="#047857")
@@ -36,8 +64,7 @@ def build_audit_view(app_state: dict, navigate):
     tab_all_btn = ft.Button("All", bgcolor="#18181b", color="#ffffff")
     tab_allow_btn = ft.OutlinedButton("ALLOW")
     tab_deny_btn = ft.OutlinedButton("DENY")
-    verify_btn = ft.OutlinedButton("Verify Integrity")
-    clear_log_btn = ft.OutlinedButton("Clear Log", style=ft.ButtonStyle(color="#dc2626"))
+    verify_btn = ft.OutlinedButton("Verify Chain")
 
     status_banner_text = ft.Text("", size=12, weight=ft.FontWeight.W_600, color="#ffffff")
     status_banner = ft.Container(
@@ -50,6 +77,10 @@ def build_audit_view(app_state: dict, navigate):
 
     log_list_col = ft.Column(spacing=8, tight=True)
 
+    def safe_update(ctrl: ft.Control):
+        if getattr(ctrl, "page", None) is not None:
+            ctrl.update()
+
     def show_status(msg: str, kind: str = "info"):
         status_banner_text.value = msg
         status_banner.visible = bool(msg)
@@ -59,13 +90,6 @@ def build_audit_view(app_state: dict, navigate):
             status_banner.bgcolor = "#047857"
         else:
             status_banner.bgcolor = "#18181b"
-
-    def can_read_audit() -> bool:
-        return store.has_perm(app_state, "audit:read")
-
-    def compute_log_digest(logs: list) -> str:
-        canonical = json.dumps(logs, sort_keys=True, separators=(",", ":"))
-        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12].upper()
 
     def update_filter_tab_styles():
         active_dec = filter_state["decision"]
@@ -81,73 +105,35 @@ def build_audit_view(app_state: dict, navigate):
                 btn.bgcolor = "#ffffff"
                 btn.color = "#1a1614"
 
-    def refresh_roles():
-        user_list = app_state.get("users") or []
-        actor = store.get_current_user(app_state)
-        if actor:
-            actor_dot.bgcolor = actor.get("dinoColor", "#06b6d4")
-            actor_badge.value = f"{actor.get('name')} • {actor.get('role')}"
-        else:
-            actor_dot.bgcolor = "#a1a1aa"
-            actor_badge.value = "Guest • No User"
-
-        role_buttons_row.controls.clear()
-        if not user_list:
-            role_buttons_row.controls.append(
-                ft.Text("No users created yet. Create an account on the login screen.", size=12, color="#71717a")
-            )
-            return
-
-        for u in user_list:
-            is_sel = app_state.get("currentUserId") == u.get("id")
-
-            def on_switch_role(e, target_user=u):
-                app_state["currentUserId"] = target_user["id"]
-                store.record_audit(
-                    app_state,
-                    "ROLE_SWITCH",
-                    f"{target_user.get('name')} ({target_user.get('role')})",
-                    "ALLOW",
-                    "Switched role on Audit view",
-                )
-                store.save_state(app_state)
-                refresh_all()
-                show_status(f"Switched active role to {target_user.get('name')} ({target_user.get('role')}).", "info")
-                if root_container.page:
-                    root_container.update()
-
-            role_buttons_row.controls.append(
-                ft.Button(
-                    f"{u.get('name')} ({u.get('role')})",
-                    bgcolor="#18181b" if is_sel else "#ffffff",
-                    color="#ffffff" if is_sel else "#1a1614",
-                    on_click=on_switch_role,
-                )
-            )
+    def fetch_logs() -> list[dict]:
+        if not can_read_audit:
+            return []
+        try:
+            return audit_service.list_events(conn, token, limit=200)
+        except AppError:
+            return []
 
     def refresh_logs():
-        all_logs = app_state.get("auditLog") or []
+        all_logs = fetch_logs()
         total_count_text.value = str(len(all_logs))
         allow_count_text.value = str(sum(1 for item in all_logs if item.get("decision") == "ALLOW"))
         deny_count_text.value = str(sum(1 for item in all_logs if item.get("decision") == "DENY"))
 
         log_list_col.controls.clear()
 
-        if not can_read_audit():
-            actor = store.get_current_user(app_state)
-            role_label = actor.get("role") if actor else "Guest"
+        if not can_read_audit:
             log_list_col.controls.append(
                 ft.Container(
                     content=ft.Column(
                         [
                             ft.Text(
-                                f"Access Restricted ({role_label} lacks audit:read)",
+                                f"Access Restricted ({roles_label} lacks audit:read)",
                                 size=14,
                                 weight=ft.FontWeight.BOLD,
                                 color="#991b1b",
                             ),
                             ft.Text(
-                                "Switch to an Admin or Auditor role above to inspect the full RBAC audit trail.",
+                                "Sign in with an Admin or Auditor account to inspect the RBAC audit trail.",
                                 size=12,
                                 color="#7f1d1d",
                             ),
@@ -173,13 +159,15 @@ def build_audit_view(app_state: dict, navigate):
                 continue
             haystack = " ".join(
                 [
-                    str(entry.get("time", "")),
-                    str(entry.get("actor", "")),
-                    str(entry.get("role", "")),
-                    str(entry.get("action", "")),
-                    str(entry.get("target", "")),
-                    str(entry.get("decision", "")),
-                    str(entry.get("reason", "")),
+                    str(entry.get("occurred_at") or entry.get("created_at") or ""),
+                    str(entry.get("actor_user_id") or ""),
+                    str(entry.get("actor_role") or ""),
+                    str(entry.get("action") or ""),
+                    str(entry.get("resource_type") or ""),
+                    str(entry.get("resource_id") or ""),
+                    str(entry.get("decision") or ""),
+                    str(entry.get("outcome") or ""),
+                    str(entry.get("reason") or ""),
                 ]
             ).lower()
             if query and query not in haystack:
@@ -194,6 +182,10 @@ def build_audit_view(app_state: dict, navigate):
 
         for entry in filtered:
             is_allow = entry.get("decision") == "ALLOW"
+            ts_val = entry.get("occurred_at") or entry.get("created_at") or "--:--:--"
+            actor_val = entry.get("actor_user_id") or "System"
+            role_val = entry.get("actor_role") or "Guest"
+            target_val = entry.get("resource_id") or entry.get("resource_type") or ""
             log_list_col.controls.append(
                 ft.Container(
                     content=ft.Row(
@@ -202,18 +194,8 @@ def build_audit_view(app_state: dict, navigate):
                                 [
                                     ft.Row(
                                         [
-                                            ft.Text(
-                                                entry.get("time", "--:--:--"),
-                                                size=11,
-                                                weight=ft.FontWeight.W_600,
-                                                color="#71717a",
-                                            ),
-                                            ft.Text(
-                                                f"{entry.get('actor', 'Unknown')} ({entry.get('role', 'Guest')})",
-                                                size=12,
-                                                weight=ft.FontWeight.BOLD,
-                                                color="#18181b",
-                                            ),
+                                            ft.Text(str(ts_val), size=11, weight=ft.FontWeight.W_600, color="#71717a"),
+                                            ft.Text(f"{actor_val} ({role_val})", size=12, weight=ft.FontWeight.BOLD, color="#18181b"),
                                             ft.Container(
                                                 content=ft.Text(
                                                     entry.get("action", ""),
@@ -230,7 +212,7 @@ def build_audit_view(app_state: dict, navigate):
                                         wrap=True,
                                     ),
                                     ft.Text(
-                                        f"Target: {entry.get('target', '')} — {entry.get('reason', '')}",
+                                        f"Target: {target_val} — {entry.get('reason', '')}",
                                         size=12,
                                         color="#52525b",
                                     ),
@@ -266,65 +248,37 @@ def build_audit_view(app_state: dict, navigate):
         filter_state["decision"] = dec
         update_filter_tab_styles()
         refresh_logs()
-        root_container.update()
+        safe_update(root_container)
 
     def handle_verify_integrity(e):
-        if not can_read_audit():
-            store.record_audit(
-                app_state,
-                "AUDIT_VERIFY",
-                "auditLog",
-                "DENY",
-                "Role lacks audit:read permission",
-            )
-            refresh_all()
-            show_status("Denied: current role lacks audit:read permission.", "err")
-            root_container.update()
+        if not can_verify_audit:
+            show_status("Denied: current role lacks audit:verify permission.", "err")
+            safe_update(root_container)
+            return
+        try:
+            result = audit_service.verify(conn, token)
+        except AppError as exc:
+            show_status(str(exc), "err")
+            safe_update(root_container)
             return
 
-        logs = app_state.get("auditLog") or []
-        digest = compute_log_digest(logs)
-        show_status(f"Audit log verified ({len(logs)} entries) • SHA-256 Digest: #{digest}", "ok")
-        root_container.update()
-
-    def handle_clear_log(e):
-        if not can_read_audit():
-            store.record_audit(
-                app_state,
-                "AUDIT_CLEAR",
-                "auditLog",
-                "DENY",
-                "Role lacks audit:read permission",
-            )
-            refresh_all()
-            show_status("Denied: current role lacks audit:read permission.", "err")
-            root_container.update()
-            return
-
-        app_state["auditLog"] = []
-        store.record_audit(
-            app_state,
-            "AUDIT_CLEAR",
-            "auditLog",
-            "ALLOW",
-            "Cleared previous audit entries",
+        refresh_logs()
+        show_status(
+            f"{result.get('message', 'Chain checked')} ({result.get('entries', 0)} entries)",
+            "ok" if result.get("ok") else "err",
         )
-        store.save_state(app_state)
-        refresh_all()
-        show_status("Audit log cleared and reset with new entry.", "info")
-        root_container.update()
+        safe_update(root_container)
 
     def refresh_all():
-        refresh_roles()
         update_filter_tab_styles()
         refresh_logs()
 
     tab_all_btn.on_click = lambda e: handle_set_filter("ALL")
     tab_allow_btn.on_click = lambda e: handle_set_filter("ALLOW")
     tab_deny_btn.on_click = lambda e: handle_set_filter("DENY")
-    search_input.on_change = lambda e: (refresh_logs(), root_container.update())
+    search_input.on_change = lambda e: (refresh_logs(), safe_update(root_container))
     verify_btn.on_click = handle_verify_integrity
-    clear_log_btn.on_click = handle_clear_log
+    verify_btn.disabled = not can_verify_audit
 
     refresh_all()
 
@@ -386,30 +340,10 @@ def build_audit_view(app_state: dict, navigate):
         [
             ft.Row(
                 [
-                    ft.Row(
-                        [
-                            ft.OutlinedButton("<- Menu", on_click=lambda e: navigate("menu")),
-                            ft.OutlinedButton("RBAC Catalog", on_click=lambda e: navigate("rbac")),
-                        ],
-                        spacing=8,
-                    ),
+                    ft.OutlinedButton("<- Menu", on_click=lambda e: navigate("menu")),
                     actor_pill,
                 ],
                 alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-            ),
-            ft.Container(
-                content=ft.Column(
-                    [
-                        ft.Text("Active Role (audit:read)", size=12, weight=ft.FontWeight.W_500, color="#71717a"),
-                        role_buttons_row,
-                    ],
-                    spacing=8,
-                    tight=True,
-                ),
-                bgcolor="#ffffff",
-                padding=18,
-                border_radius=20,
-                border=ft.Border.all(1, "#e4e4e7"),
             ),
             metrics_row,
             status_banner,
@@ -419,7 +353,7 @@ def build_audit_view(app_state: dict, navigate):
                         ft.Row(
                             [
                                 ft.Text("Audit Trail", size=18, weight=ft.FontWeight.BOLD, color="#18181b"),
-                                ft.Row([verify_btn, clear_log_btn], spacing=8),
+                                ft.Row([verify_btn], spacing=8),
                             ],
                             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                             wrap=True,

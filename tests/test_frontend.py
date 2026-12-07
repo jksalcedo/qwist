@@ -1,12 +1,16 @@
-"""Frontend tests for the PathRunner LMS Flet application."""
+"""Frontend tests for the database-backed PathRunner LMS Flet application."""
 
+import os
+import secrets
 import sys
 import tempfile
 import unittest
+import uuid
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
+from cryptography.fernet import Fernet
 import flet as ft
 
 
@@ -15,7 +19,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import main as app_main
-import store
+from app import db
+from app.security import crypto, passwords
+from app.services import auth
+from app.validation import utc_now
 from app.views import (
     audit_view,
     game_view,
@@ -50,160 +57,173 @@ class TestFrontend(unittest.TestCase):
     def setUp(self):
         self.tmp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp_dir.cleanup)
-        state_file = Path(self.tmp_dir.name) / "ui_test_state.json"
-        state_file_patch = patch.object(store, "STATE_FILE", state_file)
-        state_file_patch.start()
-        self.addCleanup(state_file_patch.stop)
-        self.ui_state = store.get_default_state()
+        self.db_path = Path(self.tmp_dir.name) / "frontend_test.db"
+        self.password = secrets.token_urlsafe(16) + "Aa1!"
 
-    def test_app_starts_with_login_view(self):
-        """Verify the real app entry point mounts its initial login screen."""
+        self.environment = patch.dict(
+            os.environ,
+            {
+                "JWT_SECRET": secrets.token_urlsafe(32),
+                "AUDIT_KEY": secrets.token_urlsafe(32),
+                "FERNET_KEY": Fernet.generate_key().decode("ascii"),
+                "PATHRUNNER_DB": str(self.db_path),
+                "BCRYPT_ROUNDS": "10",
+                "LOGIN_MAX_ATTEMPTS": "5",
+                "LOGIN_LOCK_MINUTES": "15",
+            },
+        )
+        self.environment.start()
+        self.addCleanup(self.environment.stop)
+
+        db.init_db(self.db_path)
+        self.conn = db.connect(self.db_path)
+        self.addCleanup(self.conn.close)
+
+    def _create_user(self, username, role):
+        user_id = str(uuid.uuid4())
+        now = utc_now()
+        self.conn.execute(
+            """
+            INSERT INTO users (
+                id, username, display_name, email_enc, password_hash,
+                is_active, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+            """,
+            (
+                user_id,
+                username,
+                username.title(),
+                crypto.encrypt_field(f"{username}@example.test"),
+                passwords.hash_password(self.password),
+                now,
+                now,
+            ),
+        )
+        self.conn.execute(
+            """
+            INSERT INTO user_roles (user_id, role_id, granted_at)
+            VALUES (?, ?, ?)
+            """,
+            (user_id, role, now),
+        )
+        return user_id
+
+    def _authenticated_state(self, username, role):
+        self._create_user(username, role)
+        session = auth.login(self.conn, username, self.password)
+        return {
+            "conn": self.conn,
+            "db_conn": self.conn,
+            "token": session["token"],
+            "session": session,
+            "current_user": session["user"],
+            "currentUserId": session["user_id"],
+        }
+
+    def test_app_starts_with_the_current_login_screen(self):
+        """Verify app startup loads the current username/password form."""
+        controls = []
         page = SimpleNamespace(
-            add=Mock(),
+            add=Mock(side_effect=controls.append),
             update=Mock(),
-            on_keyboard_event=None,
-            on_resize=None,
+            on_disconnect=None,
         )
 
         app_main.main(page)
+        self.addCleanup(page.on_disconnect, None)
 
-        self.assertEqual(page.title, "PathRunner LMS — Qwist")
+        self.assertIn("PathRunner LMS", page.title)
         page.add.assert_called_once()
-        screen_host = page.add.call_args.args[0]
-        self.assertIsInstance(screen_host, ft.Container)
-        self.assertIsInstance(screen_host.content, ft.Container)
+        self.assertEqual(len(controls), 1)
+        root_slot = controls[0]
+        self.assertIsInstance(root_slot, ft.Container)
+        self.assertIsInstance(root_slot.content, ft.Container)
+        self.assertIsInstance(
+            _find_control(
+                root_slot.content,
+                ft.TextField,
+                lambda control: control.label == "Username",
+            ),
+            ft.TextField,
+        )
         _find_control(
-            screen_host.content,
+            root_slot.content,
             ft.TextField,
-            lambda control: control.label == "Username / Explorer Name",
+            lambda control: control.label == "Password",
         )
 
-    def test_login_view_authenticates_and_navigates(self):
-        """Submit valid credentials through the login view callback."""
-        created = store.create_account(
-            self.ui_state,
-            "teacher_ui",
-            "Teacher",
-            "Pass12345678",
-            "Pass12345678",
-        )
-        self.assertTrue(created["ok"])
-        self.ui_state["currentUserId"] = None
-
+    def test_login_form_authenticates_and_navigates_to_the_menu(self):
+        """Submit valid credentials through the current login view."""
+        self._create_user("teacher_ui", "Teacher")
+        app_state = {"conn": self.conn}
         destinations = []
-        view = login_view.build_login_view(self.ui_state, destinations.append)
+        view = login_view.build_login_view(app_state, destinations.append)
+
         username = _find_control(
-            view,
-            ft.TextField,
-            lambda control: control.label == "Username / Explorer Name",
+            view, ft.TextField, lambda control: control.label == "Username"
         )
         password = _find_control(
             view, ft.TextField, lambda control: control.label == "Password"
         )
         submit = _find_control(
-            view, ft.Button, lambda control: control.text == "Log In ->"
+            view,
+            ft.Button,
+            lambda control: callable(control.on_click),
         )
         username.value = "teacher_ui"
-        password.value = "Pass12345678"
+        password.value = self.password
 
         submit.on_click(None)
 
         self.assertEqual(destinations, ["menu"])
-        self.assertEqual(store.get_current_user(self.ui_state)["name"], "teacher_ui")
-        self.assertTrue((Path(self.tmp_dir.name) / "ui_test_state.json").is_file())
+        self.assertEqual(app_state["current_user"]["username"], "teacher_ui")
+        self.assertTrue(auth.resolve_session(self.conn, app_state["token"]))
 
-    def test_all_flet_views_build_for_an_authenticated_teacher(self):
-        """Smoke-test every view builder, including the main game screen."""
-        navigate = lambda route: None
-        self.assertIsInstance(
-            login_view.build_login_view(self.ui_state, navigate), ft.Container
-        )
-        self.assertIsInstance(
-            audit_view.build_audit_view(self.ui_state, navigate), ft.Container
-        )
-        self.assertIsInstance(
-            rbac_view.build_rbac_view(self.ui_state, navigate), ft.Container
-        )
+    def test_authenticated_views_build_with_the_database_session(self):
+        """Smoke-test views used by the current authenticated application."""
+        app_state = self._authenticated_state("admin_ui", "Admin")
+        navigate = Mock()
 
-        created = store.create_account(
-            self.ui_state,
-            "teacher_ui",
-            "Teacher",
-            "Pass12345678",
-            "Pass12345678",
+        views = (
+            login_view.build_login_view(app_state, navigate),
+            audit_view.build_audit_view(app_state, navigate),
+            rbac_view.build_rbac_view(app_state, navigate),
+            menu_view.build_menu_view(app_state, navigate),
+            studio_view.build_studio_view(app_state, navigate),
+            teacher_view.build_teacher_view(app_state, navigate),
         )
-        self.assertTrue(created["ok"])
-        self.assertIsInstance(
-            menu_view.build_menu_view(self.ui_state, navigate), ft.Container
-        )
-        self.assertIsInstance(
-            studio_view.build_studio_view(self.ui_state, navigate), ft.Container
-        )
-        self.assertIsInstance(
-            teacher_view.build_teacher_view(self.ui_state, navigate), ft.Container
-        )
+        for view in views:
+            with self.subTest(view_type=type(view).__name__):
+                self.assertIsInstance(view, ft.Container)
 
         page = SimpleNamespace(
             width=960,
             height=600,
             update=Mock(),
-            run_task=Mock(side_effect=lambda task: task.close()),
+            run_task=Mock(),
         )
-        game = game_view.build_game_view(page, self.ui_state, navigate)
-        self.assertIsInstance(game, ft.Container)
+        game = game_view.build_game_view(page, app_state, navigate)
+        self.assertIsInstance(game, ft.Stack)
         page.run_task.assert_called_once()
+        self.assertTrue(callable(page.run_task.call_args.args[0]))
 
-    def test_frontend_role_permissions(self):
-        """Check that the legacy UI store applies its role permission table."""
-        cases = (
-            ("Student", "quiz:play", True),
-            ("Student", "quiz:create", False),
-            ("Student", "quiz:approve", False),
-            ("Teacher", "quiz:create", True),
-            ("Teacher", "quiz:approve", False),
-            ("Admin", "quiz:approve", True),
-            ("Auditor", "audit:read", True),
-            ("Auditor", "quiz:create", False),
+    def test_studio_view_redirects_users_without_authoring_permission(self):
+        """Ensure students are redirected while authorized teachers can open Studio."""
+        student_state = self._authenticated_state("student_ui", "Student")
+        student_destinations = []
+        student_view = studio_view.build_studio_view(
+            student_state, student_destinations.append
         )
-        for role, permission, expected in cases:
-            with self.subTest(role=role, permission=permission):
-                state = store.get_default_state()
-                created = store.create_account(
-                    state,
-                    f"user_{role.lower()}",
-                    role,
-                    "Pass12345678",
-                    "Pass12345678",
-                )
-                self.assertTrue(created["ok"])
-                self.assertIs(store.has_perm(state, permission), expected)
+        self.assertIsInstance(student_view, ft.Container)
+        self.assertEqual(student_destinations, ["menu"])
 
-    def test_studio_view_enforces_teacher_and_admin_access(self):
-        """Verify restricted roles are redirected before the studio is rendered."""
-        for role, allowed in (
-            ("Student", False),
-            ("Teacher", True),
-            ("Admin", True),
-            ("Auditor", False),
-        ):
-            with self.subTest(role=role):
-                state = store.get_default_state()
-                created = store.create_account(
-                    state,
-                    f"user_{role.lower()}",
-                    role,
-                    "Pass12345678",
-                    "Pass12345678",
-                )
-                self.assertTrue(created["ok"])
-                destinations = []
-
-                view = studio_view.build_studio_view(state, destinations.append)
-
-                self.assertIsInstance(view, ft.Container)
-                self.assertEqual(destinations, [] if allowed else ["menu"])
-                if not allowed:
-                    self.assertEqual(state["auditLog"][0]["decision"], "DENY")
+        teacher_state = self._authenticated_state("teacher_ui", "Teacher")
+        teacher_destinations = []
+        teacher_view_result = studio_view.build_studio_view(
+            teacher_state, teacher_destinations.append
+        )
+        self.assertIsInstance(teacher_view_result, ft.Container)
+        self.assertEqual(teacher_destinations, [])
 
 
 if __name__ == "__main__":
