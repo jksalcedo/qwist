@@ -5,14 +5,12 @@ import store
 
 
 def build_audit_view(app_state: dict, navigate):
-    users = app_state.setdefault("users", [])
-    if not app_state.get("currentUserId") and users:
-        app_state["currentUserId"] = users[0]["id"]
+    app_state.setdefault("users", [])
 
     filter_state = {"decision": "ALL"}  # "ALL" | "ALLOW" | "DENY"
 
     actor_dot = ft.Container(width=10, height=10, border_radius=5, bgcolor="#06b6d4")
-    actor_badge = ft.Text("Explorer • Auditor", size=12, weight=ft.FontWeight.W_600, color="#1a1614")
+    actor_badge = ft.Text("Guest • No User", size=12, weight=ft.FontWeight.W_600, color="#1a1614")
     actor_pill = ft.Container(
         content=ft.Row([actor_dot, actor_badge], spacing=8, tight=True),
         bgcolor="#ffffff",
@@ -85,12 +83,21 @@ def build_audit_view(app_state: dict, navigate):
 
     def refresh_roles():
         user_list = app_state.get("users") or []
-        actor = store.get_current_user(app_state) or (user_list[0] if user_list else None)
+        actor = store.get_current_user(app_state)
         if actor:
             actor_dot.bgcolor = actor.get("dinoColor", "#06b6d4")
             actor_badge.value = f"{actor.get('name')} • {actor.get('role')}"
+        else:
+            actor_dot.bgcolor = "#a1a1aa"
+            actor_badge.value = "Guest • No User"
 
         role_buttons_row.controls.clear()
+        if not user_list:
+            role_buttons_row.controls.append(
+                ft.Text("No users created yet. Create an account on the login screen.", size=12, color="#71717a")
+            )
+            return
+
         for u in user_list:
             is_sel = app_state.get("currentUserId") == u.get("id")
 
@@ -128,7 +135,7 @@ def build_audit_view(app_state: dict, navigate):
 
         if not can_read_audit():
             actor = store.get_current_user(app_state)
-            role_label = actor.get("role") if actor else "Current role"
+            role_label = actor.get("role") if actor else "Guest"
             log_list_col.controls.append(
                 ft.Container(
                     content=ft.Column(
@@ -302,7 +309,6 @@ def build_audit_view(app_state: dict, navigate):
             "ALLOW",
             "Cleared previous audit entries",
         )
-        # Keep only the newly recorded clear entry if intended, or leave it so clear is auditable
         store.save_state(app_state)
         refresh_all()
         show_status("Audit log cleared and reset with new entry.", "info")

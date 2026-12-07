@@ -1,9 +1,6 @@
 import flet as ft
 import store
 
-STUDIO_ALLOWED_ROLES = {"Teacher", "Admin"}
-
-
 def build_menu_view(app_state: dict, navigate):
     user = store.get_current_user(app_state)
     if not user:
@@ -20,7 +17,6 @@ def build_menu_view(app_state: dict, navigate):
             return
 
         quiz = store.get_active_quiz(app_state)
-        can_open_studio = current.get("role") in STUDIO_ALLOWED_ROLES
         quizzes = app_state.get("quizzes") or []
         audit_entries = (app_state.get("auditLog") or [])[:6]
 
@@ -196,15 +192,6 @@ def build_menu_view(app_state: dict, navigate):
                 on_click=lambda e: navigate("game"),
             )
         ]
-        if can_open_studio:
-            action_buttons.append(
-                ft.OutlinedButton(
-                    "Quiz Studio",
-                    height=44,
-                    expand=True,
-                    on_click=lambda e: navigate("studio"),
-                )
-            )
 
         extra_nav_row = ft.Row(
             [
@@ -212,16 +199,6 @@ def build_menu_view(app_state: dict, navigate):
                     "Teacher Builder",
                     expand=True,
                     on_click=lambda e: navigate("teacher"),
-                ),
-                ft.OutlinedButton(
-                    "RBAC Catalog",
-                    expand=True,
-                    on_click=lambda e: navigate("rbac"),
-                ),
-                ft.OutlinedButton(
-                    "Audit Log",
-                    expand=True,
-                    on_click=lambda e: navigate("audit"),
                 ),
             ],
             spacing=8,
