@@ -43,7 +43,14 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("initdb", help="Create tables, roles, permissions, and triggers")
-    sub.add_parser("seed", help="Insert fictional demo users and courses")
+    seed_parser = sub.add_parser(
+        "seed", help="Insert fictional demo users and courses"
+    )
+    seed_parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Reset bundled demo accounts and courses, preserving other accounts",
+    )
     sub.add_parser("verify-chain", help="Recompute the audit HMAC chain")
 
     backup_parser = sub.add_parser("backup", help="Create a consistent database backup")
@@ -65,10 +72,18 @@ def main(argv: list[str] | None = None) -> int:
             from data.seed_demo import seed_demo
 
             with db.open_db() as conn:
-                credentials = seed_demo(conn)
+                credentials = seed_demo(conn, force=args.force)
             if not credentials:
-                print("Database already contains users; seed skipped.")
+                print(
+                    "Database already contains users; seed skipped. "
+                    "Use --force to restore demo data."
+                )
             else:
+                print(
+                    "Restored fictional demo data. Users:"
+                    if args.force
+                    else "Seeded fictional demo data. Users:"
+                )
                 for item in credentials:
                     print(
                         f"{item['role']:<8} {item['username']:<15}"

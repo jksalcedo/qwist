@@ -150,52 +150,101 @@ DEMO_COURSES = [
 ]
 
 
-def _insert_user(conn, user: dict, now: str) -> None:
+def _insert_user(conn, user: dict, now: str) -> str:
     role = user["role"]
     password = DEMO_PASSWORD[role]
-    conn.execute(
-        """
-        INSERT INTO users (
-            id, username, display_name, email_enc, password_hash,
-            is_active, must_change_password, failed_login_count,
-            locked_until, token_version, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, 1, 0, 0, NULL, 0, ?, ?)
-        """,
-        (
-            user["id"],
-            user["username"],
-            user["display_name"],
-            crypto.encrypt_field(user["email"]),
-            passwords.hash_password(password),
-            now,
-            now,
-        ),
-    )
+    existing = conn.execute(
+        "SELECT id FROM users WHERE username = ? COLLATE NOCASE",
+        (user["username"],),
+    ).fetchone()
+    user_id = existing["id"] if existing else user["id"]
+    password_hash = passwords.hash_password(password)
+    encrypted_email = crypto.encrypt_field(user["email"])
+
+    if existing:
+        conn.execute(
+            """
+            UPDATE users
+            SET display_name = ?, email_enc = ?, password_hash = ?,
+                is_active = 1, must_change_password = 0,
+                failed_login_count = 0, locked_until = NULL,
+                token_version = token_version + 1, updated_at = ?
+            WHERE id = ?
+            """,
+            (
+                user["display_name"],
+                encrypted_email,
+                password_hash,
+                now,
+                user_id,
+            ),
+        )
+        conn.execute("DELETE FROM user_roles WHERE user_id = ?", (user_id,))
+    else:
+        conn.execute(
+            """
+            INSERT INTO users (
+                id, username, display_name, email_enc, password_hash,
+                is_active, must_change_password, failed_login_count,
+                locked_until, token_version, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, 1, 0, 0, NULL, 0, ?, ?)
+            """,
+            (
+                user_id,
+                user["username"],
+                user["display_name"],
+                encrypted_email,
+                password_hash,
+                now,
+                now,
+            ),
+        )
+
     conn.execute(
         "INSERT INTO user_roles (user_id, role_id, granted_at) VALUES (?, ?, ?)",
-        (user["id"], role, now),
+        (user_id, role, now),
     )
+    return user_id
 
 
-def _insert_course(conn, course: dict, owner_id: str, now: str) -> None:
-    conn.execute(
-        """
-        INSERT INTO courses (
-            id, title, description, status, owner_id,
-            internal_notes_enc, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            course["id"],
-            course["title"],
-            course["description"],
-            course["status"],
-            owner_id,
-            crypto.encrypt_field(course["internal_notes"]),
-            now,
-            now,
-        ),
+def _insert_course(
+    conn, course: dict, owner_id: str, now: str, *, replace_existing: bool = False
+) -> None:
+    existing = (
+        conn.execute("SELECT id FROM courses WHERE id = ?", (course["id"],)).fetchone()
+        if replace_existing
+        else None
     )
+    values = (
+        course["title"],
+        course["description"],
+        course["status"],
+        owner_id,
+        crypto.encrypt_field(course["internal_notes"]),
+        now,
+    )
+    if existing:
+        conn.execute(
+            """
+            UPDATE courses
+            SET title = ?, description = ?, status = ?, owner_id = ?,
+                internal_notes_enc = ?, updated_at = ?
+            WHERE id = ?
+            """,
+            (*values, course["id"]),
+        )
+        conn.execute("DELETE FROM questions WHERE course_id = ?", (course["id"],))
+    else:
+        conn.execute(
+            """
+            INSERT INTO courses (
+                id, title, description, status, owner_id,
+                internal_notes_enc, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (course["id"], *values[:5], now, now),
+        )
+
     for index, question in enumerate(course["questions"], start=1):
         conn.execute(
             """
@@ -222,27 +271,36 @@ def _insert_course(conn, course: dict, owner_id: str, now: str) -> None:
         )
 
 
-def seed_demo(conn) -> list[dict]:
+def seed_demo(conn, *, force: bool = False) -> list[dict]:
     existing = conn.execute("SELECT COUNT(*) AS n FROM users").fetchone()
-    if existing and int(existing["n"]) > 0:
+    if existing and int(existing["n"]) > 0 and not force:
         return []
 
     now = utc_now()
     with db.transaction(conn):
-        for user in DEMO_USERS:
-            _insert_user(conn, user, now)
         owner_ids = {
-            user["username"]: user["id"] for user in DEMO_USERS
+            user["username"]: _insert_user(conn, user, now)
+            for user in DEMO_USERS
         }
         for course in DEMO_COURSES:
-            _insert_course(conn, course, owner_ids[course["owner"]], now)
+            _insert_course(
+                conn,
+                course,
+                owner_ids[course["owner"]],
+                now,
+                replace_existing=force,
+            )
         audit.append_event(
             conn,
-            action="SYSTEM_INIT",
+            action="DEMO_SEED" if force else "SYSTEM_INIT",
             resource_type="system",
             decision="ALLOW",
             outcome="SUCCESS",
-            reason="Demo database initialized with fictional data",
+            reason=(
+                "Bundled demo data restored"
+                if force
+                else "Demo database initialized with fictional data"
+            ),
             metadata={"users": len(DEMO_USERS), "courses": len(DEMO_COURSES)},
         )
 
@@ -256,13 +314,30 @@ def seed_demo(conn) -> list[dict]:
 
 
 def main() -> None:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Seed fictional PathRunner demo data")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Reset bundled demo accounts and courses, preserving other accounts",
+    )
+    args = parser.parse_args()
+
     db.init_db()
     with db.open_db() as conn:
-        credentials = seed_demo(conn)
+        credentials = seed_demo(conn, force=args.force)
     if not credentials:
-        print("Database already contains users; seed skipped.")
+        print(
+            "Database already contains users; seed skipped. "
+            "Use --force to restore demo data."
+        )
         return
-    print("Seeded fictional demo data. Users:")
+    print(
+        "Restored fictional demo data. Users:"
+        if args.force
+        else "Seeded fictional demo data. Users:"
+    )
     for item in credentials:
         print(f"  {item['role']:<8} {item['username']:<15}")
 

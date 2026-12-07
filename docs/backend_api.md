@@ -2,13 +2,25 @@
 
 ## 1. Local setup
 
+
+
+
 ```bash
 source .venv/bin/activate          # or use .venv/bin/python
 cp .env.example .env               # then replace the three fake keys
 python -m app.cli initdb
 python -m app.cli seed
-python main.py
+
+Set-Location 'C:\Users\user\Documents\CSPC\qwist\qwist'
+$env:PATHRUNNER_DB = 'C:\Users\user\Documents\CSPC\qwist\qwist\data\pathrunner.db'
+.\.venv\Scripts\flet.exe run .\main.py
 ```
+
+If the database already has users but the bundled demo account credentials
+need restoring, run `python -m app.cli seed --force`. This resets the bundled
+demo accounts and courses (including their passwords and course content), but
+leaves other accounts untouched. The direct script also accepts
+`python data/seed_demo.py --force`.
 
 Generate real local values:
 

@@ -1,32 +1,27 @@
 import flet as ft
-import store
+from app import db
+from app.errors import AppError
+from app.services import auth
+
+
+def _get_conn(app_state: dict):
+    conn = app_state.get("conn") or app_state.get("db_conn")
+    if conn is None:
+        conn = db.connect()
+        app_state["conn"] = conn
+    return conn
 
 
 def build_login_view(app_state: dict, navigate):
-    mode = {"value": "login"}  # "login" | "signup"
-
     heading = ft.Text("Log In", size=28, weight=ft.FontWeight.BOLD, color="#1a1614")
     subtext = ft.Text("Enter your username and password to continue.", size=13, color="#6b5344")
 
-    name_input = ft.TextField(
-        label="Username / Explorer Name",
+    username_input = ft.TextField(
+        label="Username",
         hint_text="Enter your username",
         bgcolor="#ffffff",
         color="#1a1614",
         border_color="#a1a1aa",
-    )
-    role_select = ft.Dropdown(
-        label="Select Role",
-        visible=False,
-        bgcolor="#ffffff",
-        color="#1a1614",
-        border_color="#a1a1aa",
-        options=[
-            ft.dropdown.Option("Student", "Student — Play published courses"),
-            ft.dropdown.Option("Teacher", "Teacher — Create & append questions"),
-            ft.dropdown.Option("Admin", "Admin — Approve drafts & manage catalog"),
-            ft.dropdown.Option("Auditor", "Auditor — Inspect RBAC audit logs"),
-        ],
     )
     password_input = ft.TextField(
         label="Password",
@@ -37,86 +32,34 @@ def build_login_view(app_state: dict, navigate):
         color="#1a1614",
         border_color="#a1a1aa",
     )
-    confirm_password_input = ft.TextField(
-        label="Confirm Password",
-        hint_text="Re-enter your password",
-        password=True,
-        can_reveal_password=True,
-        visible=False,
-        bgcolor="#ffffff",
-        color="#1a1614",
-        border_color="#a1a1aa",
-    )
     error_msg = ft.Text("", size=12, color="#dc2626", weight=ft.FontWeight.W_500, visible=False)
-
-    tab_login = ft.Button("Log In", bgcolor="#18181b", color="#ffffff", expand=True)
-    tab_signup = ft.OutlinedButton("Create Account", expand=True)
     submit_btn = ft.Button("Log In ->", bgcolor="#18181b", color="#ffffff", height=44)
 
-    def set_mode(next_mode: str):
-        mode["value"] = next_mode
-        error_msg.visible = False
-        password_input.value = ""
-        confirm_password_input.value = ""
-
-        if next_mode == "login":
-            tab_login.bgcolor = "#18181b"
-            tab_login.color = "#ffffff"
-            tab_signup.bgcolor = "#ffffff"
-            tab_signup.color = "#1a1614"
-            heading.value = "Log In"
-            subtext.value = "Enter your username and password to continue."
-            submit_btn.text = "Log In ->"
-            role_select.visible = False
-            role_select.value = None
-            password_input.label = "Password"
-            password_input.hint_text = "Enter your password"
-            confirm_password_input.visible = False
-        else:
-            tab_signup.bgcolor = "#18181b"
-            tab_signup.color = "#ffffff"
-            tab_login.bgcolor = "#ffffff"
-            tab_login.color = "#1a1614"
-            heading.value = "Create Account"
-            subtext.value = "Choose a username, role, and password."
-            submit_btn.text = "Create Account ->"
-            role_select.visible = True
-            password_input.label = "Create Password"
-            password_input.hint_text = "Create a password"
-            confirm_password_input.visible = True
-
-        card.update()
-
     def handle_submit(e):
-        if mode["value"] == "signup":
-            res = store.create_account(
-                app_state,
-                name_input.value or "",
-                role_select.value or "",
-                password_input.value or "",
-                confirm_password_input.value or "",
-            )
-        else:
-            res = store.login_account(
-                app_state,
-                name_input.value or "",
+        error_msg.visible = False
+        conn = _get_conn(app_state)
+        try:
+            session = auth.login(
+                conn,
+                username_input.value or "",
                 password_input.value or "",
             )
-
-        if not res.get("ok"):
-            error_msg.value = res.get("error", "Authentication failed.")
+        except AppError as exc:
+            error_msg.value = str(exc) or "Authentication failed."
             error_msg.visible = True
-            error_msg.update()
+            if error_msg.page is not None:
+                error_msg.update()
             return
 
+        app_state["token"] = session["token"]
+        app_state["session"] = session
+        app_state["current_user"] = session["user"]
+        app_state["currentUserId"] = session["user_id"]
         navigate("menu")
 
-    tab_login.on_click = lambda e: set_mode("login")
-    tab_signup.on_click = lambda e: set_mode("signup")
     submit_btn.on_click = handle_submit
-    name_input.on_submit = handle_submit
+    username_input.on_submit = handle_submit
     password_input.on_submit = handle_submit
-    confirm_password_input.on_submit = handle_submit
 
     card = ft.Container(
         content=ft.Column(
@@ -129,11 +72,8 @@ def build_login_view(app_state: dict, navigate):
                     text_align=ft.TextAlign.CENTER,
                 ),
                 ft.Column([heading, subtext], horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=4),
-                ft.Row([tab_login, tab_signup], spacing=8),
-                name_input,
-                role_select,
+                username_input,
                 password_input,
-                confirm_password_input,
                 error_msg,
                 submit_btn,
             ],

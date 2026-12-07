@@ -3,11 +3,21 @@ import math
 import secrets
 import flet as ft
 import flet.canvas as cv
-import store
+from app import db
+from app.errors import AppError
+from app.services import auth, courses
 
 LETTERS = ["A", "B", "C", "D", "E"]
 BASE_SEGMENTS = 6
 MAX_SEGMENTS = 14
+
+
+def _get_conn(app_state: dict):
+    conn = app_state.get("conn") or app_state.get("db_conn")
+    if conn is None:
+        conn = db.connect()
+        app_state["conn"] = conn
+    return conn
 
 
 def build_hexagon_icon_button(direction: str, on_click):
@@ -77,19 +87,48 @@ def build_hexagon_icon_button(direction: str, on_click):
 
 
 def build_game_view(page: ft.Page, app_state: dict, navigate):
-    current_user = store.get_current_user(app_state)
-    if not current_user:
+    conn = _get_conn(app_state)
+    token = app_state.get("token") or ""
+    if not token:
         navigate("login")
         return ft.Container()
 
-    active_quiz = store.get_active_quiz(app_state)
-    questions = active_quiz.get("questions") or []
+    try:
+        session = auth.resolve_session(conn, token)
+    except AppError:
+        navigate("login")
+        return ft.Container()
+
+    current_user = session["user"]
+    roles_label = ", ".join(session.get("roles") or []) or "User"
+    perms = set(session.get("permissions") or [])
+
+    active_course = None
+    questions: list[dict] = []
+    selected_course_id = app_state.get("activeQuizId") or app_state.get("activeFolderId")
+    try:
+        all_courses = courses.list_courses(conn, token)
+        active_course = next(
+            (c for c in all_courses if c.get("id") == selected_course_id),
+            all_courses[0] if all_courses else None,
+        )
+        if active_course:
+            app_state["activeQuizId"] = active_course["id"]
+            app_state["activeFolderId"] = active_course["id"]
+            questions = courses.list_questions(conn, token, active_course["id"])
+    except AppError:
+        active_course = None
+        questions = []
+
+    course_title = active_course.get("title", "Course") if active_course else "No Course Selected"
+    course_status = active_course.get("status", "DRAFT") if active_course else "DRAFT"
+
     seed = 1337 + secrets.randbelow(99999 - 1337 + 1)
     mounted = False
 
     def get_tunnel_count_for_stage(stage_idx: int) -> int:
         if 0 <= stage_idx < len(questions):
-            tunnels = questions[stage_idx].get("tunnels") or questions[stage_idx].get("options") or []
+            tunnels = questions[stage_idx].get("options") or questions[stage_idx].get("tunnels") or []
             if tunnels:
                 return len(tunnels)
         return 3
@@ -129,7 +168,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         "crawl_phase": 0.0,
         "segments": BASE_SEGMENTS,
         "mouth_open": False,
-        "mode": "DIGGING",  # DIGGING | FINISHED
+        "mode": "DIGGING",
         "trail": [],
     }
 
@@ -173,22 +212,21 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         step = span / (total_lanes - 1)
         return top_y + lane_idx * step
 
-    # HUD controls
     actor_dot = ft.Container(
         width=10,
         height=10,
         border_radius=5,
-        bgcolor=current_user.get("dinoColor", "#10b981"),
+        bgcolor="#10b981",
     )
     actor_text = ft.Text(
-        f"{current_user.get('name')} • {current_user.get('role')}",
+        f"{current_user.get('display_name') or current_user.get('username')} • {roles_label}",
         size=12,
         weight=ft.FontWeight.W_600,
         color="#1a1614",
     )
     score_text = ft.Text("0 pts", size=13, weight=ft.FontWeight.BOLD, color="#1a1614")
     quiz_meta_text = ft.Text(
-        f"{active_quiz.get('title', 'Course')} • Q1 of {max(1, len(questions))}",
+        f"{course_title} • Q1 of {max(1, len(questions))}",
         size=11,
         color="#6b5344",
     )
@@ -221,7 +259,6 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         visible=False,
     )
 
-    # Results modal overlay
     res_course_label = ft.Text("COURSE COMPLETE", size=10, weight=ft.FontWeight.BOLD, color="#6b5344")
     res_subtitle = ft.Text("", size=12, color="#6b5344")
     res_score = ft.Text("0 pts", size=18, weight=ft.FontWeight.BOLD, color="#1a1614")
@@ -309,10 +346,11 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
             toast_pill,
             results_modal,
         ):
-            try:
-                ctrl.update()
-            except RuntimeError as exc:
-                print(f"HUD update skipped: {exc}")
+            if getattr(ctrl, "page", None) is not None:
+                try:
+                    ctrl.update()
+                except RuntimeError as exc:
+                    print(f"HUD update skipped: {exc}")
 
     def set_toast(msg: str, kind: str = "info"):
         run_state["status_msg"] = msg
@@ -358,7 +396,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         score_text.value = f"{run_state['score']} pts"
         q_num = min(run_state["stage_idx"] + 1, max(1, run_state["total_questions"]))
         quiz_meta_text.value = (
-            f"{active_quiz.get('title', 'Course')} • "
+            f"{course_title} • "
             f"Question {q_num} of {run_state['total_questions']}"
         )
         if run_state["total_questions"] > 0 and run_state["stage_idx"] < run_state["total_questions"]:
@@ -389,15 +427,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         worm["trail"] = []
         run_state["dig_boost"] = False
         run_state["finished"] = True
-        store.record_audit(
-            app_state,
-            "QUIZ_COMPLETE",
-            active_quiz.get("title", "Quiz"),
-            "ALLOW",
-            f"Finished all {run_state['total_questions']} questions (Score: {run_state['score']})",
-        )
-        store.save_state(app_state)
-        res_course_label.value = f"{active_quiz.get('title', 'Course')} • Complete"
+        res_course_label.value = f"{course_title} • Complete"
         res_subtitle.value = (
             f"Answered {run_state['correct_count']} of {run_state['total_questions']} correctly."
         )
@@ -425,29 +455,15 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         try:
             chosen_idx = run_state["locked_lane"]
 
-            if not store.has_perm(app_state, "quiz:play"):
-                store.record_audit(
-                    app_state,
-                    "TUNNEL_DIG",
-                    active_quiz.get("title", "Quiz"),
-                    "DENY",
-                    f"{current_user.get('role')} lacks quiz:play",
-                )
-                set_toast(f"{current_user.get('role')} lacks quiz:play permission!", "err")
+            if "course:play" not in perms:
+                set_toast(f"{roles_label} lacks course:play permission!", "err")
                 advance_stage_or_finish()
                 refresh_hud()
                 update_hud_controls()
                 return
 
-            if active_quiz.get("status") != "PUBLISHED":
-                store.record_audit(
-                    app_state,
-                    "TUNNEL_DIG",
-                    active_quiz.get("title", "Quiz"),
-                    "DENY",
-                    f"Quiz status is {active_quiz.get('status')}",
-                )
-                set_toast(f"\"{active_quiz.get('title')}\" is {active_quiz.get('status')} — needs Admin approval!", "err")
+            if not active_course or course_status != "PUBLISHED":
+                set_toast(f"\"{course_title}\" is {course_status} — needs Admin approval!", "err")
                 advance_stage_or_finish()
                 refresh_hud()
                 update_hud_controls()
@@ -457,36 +473,30 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 return
 
             q_obj = questions[run_state["stage_idx"]]
-            tunnels = q_obj.get("tunnels") or q_obj.get("options") or []
-            correct_idx = q_obj.get("correct", q_obj.get("correctIndex", 0))
+            tunnels = q_obj.get("options") or q_obj.get("tunnels") or []
             letter = LETTERS[chosen_idx] if chosen_idx < len(LETTERS) else str(chosen_idx + 1)
             label = tunnels[chosen_idx] if 0 <= chosen_idx < len(tunnels) else f"Option {chosen_idx + 1}"
 
-            if chosen_idx == correct_idx:
+            is_correct = False
+            try:
+                res = courses.check_answer(conn, token, q_obj["id"], chosen_idx)
+                is_correct = bool(res.get("correct"))
+            except AppError as exc:
+                set_toast(str(exc) or "Could not verify answer.", "err")
+                advance_stage_or_finish()
+                refresh_hud()
+                update_hud_controls()
+                return
+
+            if is_correct:
                 run_state["score"] += 100
                 run_state["correct_count"] += 1
                 if run_state["score"] > app_state.get("highScore", 0):
                     app_state["highScore"] = run_state["score"]
                 app_state["lastScore"] = run_state["score"]
                 worm["segments"] = min(MAX_SEGMENTS, worm["segments"] + 1)
-                store.record_audit(
-                    app_state,
-                    "TUNNEL_CLEAR",
-                    f"{letter}: {label}",
-                    "ALLOW",
-                    f"+100 PTS (Score: {run_state['score']})",
-                )
-                store.save_state(app_state)
                 set_toast(f"{letter}! +100 pts ({label})", "ok")
             else:
-                store.record_audit(
-                    app_state,
-                    "TUNNEL_MISS",
-                    f"{letter}: {label}",
-                    "DENY",
-                    f"Incorrect tunnel choice {letter} (no retake)",
-                )
-                store.save_state(app_state)
                 set_toast(f"Wrong answer ({letter}: {label})", "err")
 
             advance_stage_or_finish()
@@ -512,7 +522,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         reset_worm_for_stage()
         clear_toast()
         refresh_hud()
-        if mounted:
+        if mounted and getattr(page, "controls", None) is not None:
             page.update()
 
     def worm_wave_y(base_y: float, phase: float, dist_from_head: float) -> float:
@@ -585,7 +595,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
 
         total_lanes = get_tunnel_count_for_stage(run_state["stage_idx"])
         q_obj = questions[run_state["stage_idx"]] if 0 <= run_state["stage_idx"] < len(questions) else {}
-        tunnels = q_obj.get("tunnels") or q_obj.get("options") or []
+        tunnels = q_obj.get("options") or q_obj.get("tunnels") or []
         lane_count = max(len(tunnels), total_lanes)
 
         head_x, head_y = get_worm_head_pos()
@@ -611,7 +621,6 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
             cv.Rect(0, horizon_y - 24.0, w, 24.0, paint=ft.Paint(color=topsoil_band)),
         ]
 
-        # Soil granules & pebbles
         for i in range(28):
             px = hash1(i * 3.1) * max(100.0, w - 40.0) + 20.0
             py = (horizon_y + 18.0) + hash1(i * 7.7) * max(120.0, h - horizon_y - 60.0)
@@ -619,11 +628,9 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 cv.Circle(px, py, 2.0 + hash1(i * 11.3) * 3.2, paint=ft.Paint(color="#472915"))
             )
 
-        # Fresh trail for the current stage only
         if worm["mode"] != "FINISHED" and not run_state["finished"]:
             shapes.extend(build_current_stage_trail(tail_x, tail_y, burrow_dark, burrow_edge))
 
-        # Slow-mo indicator above the worm
         if run_state["slowmo_timer"] > 0.0 and not run_state["dig_boost"]:
             shapes.append(
                 cv.Text(
@@ -638,7 +645,6 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 )
             )
 
-        # Tunnel blocks with answers inside + an apple in front of every choice
         tunnel_x, tunnel_w = get_tunnel_geometry(w)
         for lane_i in range(lane_count):
             ly = get_lane_y(lane_i, lane_count)
@@ -687,7 +693,6 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 ax, ay = get_apple_pos(w, lane_i)
                 shapes.extend(build_apple_shapes(ax, ay))
 
-        # Segmented burrowing worm (tail -> neck -> head)
         num_segments = worm["segments"]
         seg_spacing = 12.0
         segment_points = []
@@ -730,7 +735,6 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                 )
             )
 
-        # Burrowing head
         head_rx = 16.5
         head_ry = 14.0
         shapes.append(
@@ -819,7 +823,8 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         worm["visual_y"] = worm["target_y"]
         reset_worm_for_stage()
         render_canvas_shapes()
-        page.update()
+        if getattr(page, "controls", None) is not None:
+            page.update()
 
     def on_keyboard(e: ft.KeyboardEvent):
         if not mounted:
@@ -891,7 +896,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                     resolve_tunnel_arrival()
 
             render_canvas_shapes()
-            if mounted:
+            if mounted and getattr(game_canvas, "page", None) is not None:
                 try:
                     game_canvas.update()
                 except RuntimeError as exc:
