@@ -34,4 +34,4 @@ jobs:
           AUDIT_KEY: "ci-dummy-audit-hmac-key-for-testing"
           FERNET_KEY: "ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg="
         run: |
-          pytest -v || [ $? -eq 5 ]
+          python -m pytest -v || [ $? -eq 5 ]
