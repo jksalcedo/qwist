@@ -46,7 +46,6 @@ def main(page: ft.Page):
     app_state = {
         "conn": conn,
         "db_conn": conn,
-        "token": None,
         "session": None,
         "current_user": None,
         "currentUserId": None,
@@ -105,10 +104,7 @@ def main(page: ft.Page):
             page.update()
 
     def on_disconnect(e):
-        try:
-            conn.close()
-        except Exception:
-            pass
+        conn.close()
 
     page.on_disconnect = on_disconnect
     navigate("login")
