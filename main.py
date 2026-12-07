@@ -3,10 +3,7 @@ import store
 from app.views.login_view import build_login_view
 from app.views.menu_view import build_menu_view
 from app.views.game_view import build_game_view
-from app.views.studio_view import build_studio_view
 from app.views.teacher_view import build_teacher_view
-from app.views.rbac_view import build_rbac_view
-from app.views.audit_view import build_audit_view
 
 
 def main(page: ft.Page):
@@ -17,29 +14,22 @@ def main(page: ft.Page):
     app_state = store.load_state()
     screen_host = ft.Container(expand=True)
 
+    routes = {
+        "login": lambda: build_login_view(app_state, navigate),
+        "menu": lambda: build_menu_view(app_state, navigate),
+        "game": lambda: build_game_view(page, app_state, navigate),
+        "teacher": lambda: build_teacher_view(app_state, navigate),
+    }
+
     def navigate(route: str):
         if route != "game":
             page.on_keyboard_event = None
             page.on_resize = None
 
-        if route == "login":
-            screen_host.content = build_login_view(app_state, navigate)
-        elif route == "menu":
-            screen_host.content = build_menu_view(app_state, navigate)
-        elif route == "game":
-            screen_host.content = build_game_view(page, app_state, navigate)
-        elif route == "studio":
-            screen_host.content = build_studio_view(app_state, navigate)
-        elif route == "teacher":
-            screen_host.content = build_teacher_view(app_state, navigate)
-        elif route == "rbac":
-            screen_host.content = build_rbac_view(app_state, navigate)
-        elif route == "audit":
-            screen_host.content = build_audit_view(app_state, navigate)
-        else:
-            screen_host.content = build_menu_view(app_state, navigate)
-
-        page.update()
+        builder = routes.get(route, routes["menu"])
+        screen_host.content = builder()
+        if screen_host.page is not None:
+            page.update()
 
     page.add(screen_host)
     navigate("login")

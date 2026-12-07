@@ -1,7 +1,7 @@
 {
   "currentUserId": "u_1796200154755",
-  "activeQuizId": "quiz_rbac_101",
-  "activeFolderId": "quiz_rbac_101",
+  "activeQuizId": "quiz_1796652147287",
+  "activeFolderId": "quiz_1796652147287",
   "highScore": 300,
   "lastScore": 200,
   "users": [
@@ -52,6 +52,14 @@
       "password": "ibo",
       "dinoColor": "#f59e0b",
       "scarfColor": "#2563eb"
+    },
+    {
+      "id": "u_1796652976175",
+      "name": "ja",
+      "role": "Admin",
+      "password": "ja",
+      "dinoColor": "#8b5cf6",
+      "scarfColor": "#facc15"
     }
   ],
   "quizzes": [
@@ -60,61 +68,47 @@
       "title": "RBAC Tunnels",
       "status": "PUBLISHED",
       "author": "system",
-      "questions": [
-        {
-          "prompt": "Which principle grants users only the minimum permissions needed?",
-          "tunnels": [
-            "Least Privilege",
-            "Open Access",
-            "Root Sharing"
-          ],
-          "correct": 0
-        },
-        {
-          "prompt": "In RBAC, permissions are assigned directly to what?",
-          "tunnels": [
-            "IP Addresses",
-            "Roles",
-            "Browser Cookies",
-            "Passwords"
-          ],
-          "correct": 1
-        },
-        {
-          "prompt": "Who approves DRAFT courses before students can run them?",
-          "tunnels": [
-            "Guest",
-            "Student",
-            "Admin"
-          ],
-          "correct": 2
-        }
-      ]
+      "questions": []
     },
     {
       "id": "quiz_zerotrust_102",
       "title": "Zero-Trust Caverns",
       "status": "PUBLISHED",
       "author": "system",
+      "questions": []
+    },
+    {
+      "id": "quiz_1796652147287",
+      "title": "kado",
+      "status": "PUBLISHED",
+      "author": "ibo",
       "questions": [
         {
-          "prompt": "What is the core motto of Zero-Trust Architecture?",
+          "prompt": "pogi",
           "tunnels": [
-            "Trust Once",
-            "Never Trust, Always Verify",
-            "Perimeter Only"
+            "kurt",
+            "ja",
+            "chris"
           ],
-          "correct": 1
+          "correct": 2
         },
         {
-          "prompt": "Which factor proves identity beyond just a password?",
+          "prompt": "fessd",
           "tunnels": [
-            "MFA Token",
-            "Public Wi-Fi",
-            "Plaintext Hint",
-            "Shared Login"
+            "sd",
+            "dd",
+            "dsdd"
           ],
           "correct": 0
+        },
+        {
+          "prompt": "xx",
+          "tunnels": [
+            "ss",
+            "ss",
+            "ww"
+          ],
+          "correct": 1
         }
       ]
     }
@@ -220,6 +214,492 @@
     }
   ],
   "auditLog": [
+    {
+      "time": "22:22:37",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:20:00",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUIZ_COMPLETE",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 200)"
+    },
+    {
+      "time": "22:20:00",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_CLEAR",
+      "target": "B: ss",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "22:19:40",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_MISS",
+      "target": "B: dd",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "22:19:35",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: chris",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "22:17:57",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUIZ_COMPLETE",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 0)"
+    },
+    {
+      "time": "22:17:57",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_MISS",
+      "target": "C: ww",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice C (no retake)"
+    },
+    {
+      "time": "22:17:35",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_MISS",
+      "target": "C: dsdd",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice C (no retake)"
+    },
+    {
+      "time": "22:17:29",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "TUNNEL_MISS",
+      "target": "B: ja",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "22:17:07",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "Zero-Trust Caverns",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:17:06",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "Zero-Trust Caverns",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:16:46",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:16:46",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:16:45",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_DELETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Removed Q1"
+    },
+    {
+      "time": "22:16:39",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "QUESTION_ADD",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Added Q3 (3 tunnels)"
+    },
+    {
+      "time": "22:16:16",
+      "actor": "ja",
+      "role": "Admin",
+      "action": "ACCOUNT_CREATE",
+      "target": "ja (Admin)",
+      "decision": "ALLOW",
+      "reason": "Created new account"
+    },
+    {
+      "time": "22:15:55",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:15:01",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:11:38",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:10:13",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUESTION_ADD",
+      "target": "Form Submit",
+      "decision": "DENY",
+      "reason": "Student lacks quiz:create"
+    },
+    {
+      "time": "22:09:59",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:09:32",
+      "actor": "Maya",
+      "role": "Student",
+      "action": "ROLE_SWITCH",
+      "target": "Maya (Student)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:31",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:30",
+      "actor": "Maya",
+      "role": "Student",
+      "action": "ROLE_SWITCH",
+      "target": "Maya (Student)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:29",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:28",
+      "actor": "Cruz",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "Cruz (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:27",
+      "actor": "Maya",
+      "role": "Student",
+      "action": "ROLE_SWITCH",
+      "target": "Maya (Student)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:22",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:21",
+      "actor": "Cruz",
+      "role": "Teacher",
+      "action": "ROLE_SWITCH",
+      "target": "Cruz (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:09:19",
+      "actor": "Maya",
+      "role": "Student",
+      "action": "ROLE_SWITCH",
+      "target": "Maya (Student)",
+      "decision": "ALLOW",
+      "reason": "Switched role on Audit view"
+    },
+    {
+      "time": "22:08:30",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "22:03:16",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "QUIZ_COMPLETE",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Finished all 2 questions (Score: 100)"
+    },
+    {
+      "time": "22:03:16",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "TUNNEL_MISS",
+      "target": "B: dd",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "22:03:10",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: chris",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "22:02:54",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "QUESTION_ADD",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Added Q2 (3 tunnels)"
+    },
+    {
+      "time": "22:02:29",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "QUESTION_ADD",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Added Q1 (3 tunnels)"
+    },
+    {
+      "time": "22:02:27",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "QUIZ_CREATE",
+      "target": "kado",
+      "decision": "ALLOW",
+      "reason": "Created new empty course"
+    },
+    {
+      "time": "22:01:30",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:52:26",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:42:48",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:31:13",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "21:31:07",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:30:34",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 200)"
+    },
+    {
+      "time": "21:30:34",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "B: Student",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice B (no retake)"
+    },
+    {
+      "time": "21:30:30",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "B: Roles",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "21:30:24",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "21:30:18",
+      "actor": "chris",
+      "role": "Student",
+      "action": "QUIZ_COMPLETE",
+      "target": "RBAC Tunnels",
+      "decision": "ALLOW",
+      "reason": "Finished all 3 questions (Score: 200)"
+    },
+    {
+      "time": "21:30:18",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "C: Admin",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 200)"
+    },
+    {
+      "time": "21:30:14",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_MISS",
+      "target": "C: Browser Cookies",
+      "decision": "DENY",
+      "reason": "Incorrect tunnel choice C (no retake)"
+    },
+    {
+      "time": "21:30:08",
+      "actor": "chris",
+      "role": "Student",
+      "action": "TUNNEL_CLEAR",
+      "target": "A: Least Privilege",
+      "decision": "ALLOW",
+      "reason": "+100 PTS (Score: 100)"
+    },
+    {
+      "time": "21:30:02",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:29:23",
+      "actor": "chris",
+      "role": "Student",
+      "action": "LOGIN",
+      "target": "chris (Student)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:25:07",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
+    {
+      "time": "21:11:47",
+      "actor": "ibo",
+      "role": "Teacher",
+      "action": "LOGIN",
+      "target": "ibo (Teacher)",
+      "decision": "ALLOW",
+      "reason": "Logged in"
+    },
     {
       "time": "21:06:21",
       "actor": "chris",
@@ -633,492 +1113,6 @@
       "target": "chris (Student)",
       "decision": "ALLOW",
       "reason": "Logged in"
-    },
-    {
-      "time": "18:21:19",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "B: Roles",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 200)"
-    },
-    {
-      "time": "18:21:02",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "18:20:55",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "18:18:46",
-      "actor": "chris",
-      "role": "Student",
-      "action": "QUIZ_COMPLETE",
-      "target": "RBAC Tunnels",
-      "decision": "ALLOW",
-      "reason": "Finished all 3 questions (Score: 300)"
-    },
-    {
-      "time": "18:18:46",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "C: Admin",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 300)"
-    },
-    {
-      "time": "18:18:40",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "B: Roles",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 200)"
-    },
-    {
-      "time": "18:18:35",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "18:18:29",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "18:17:39",
-      "actor": "chris",
-      "role": "Student",
-      "action": "QUIZ_COMPLETE",
-      "target": "RBAC Tunnels",
-      "decision": "ALLOW",
-      "reason": "Finished all 3 questions (Score: 100)"
-    },
-    {
-      "time": "18:17:39",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: Guest",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A (no retake)"
-    },
-    {
-      "time": "18:17:39",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A (no retake)"
-    },
-    {
-      "time": "18:17:39",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "18:17:22",
-      "actor": "chris",
-      "role": "Student",
-      "action": "QUIZ_COMPLETE",
-      "target": "RBAC Tunnels",
-      "decision": "ALLOW",
-      "reason": "Finished all 3 questions (Score: 100)"
-    },
-    {
-      "time": "18:17:22",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: Guest",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A (no retake)"
-    },
-    {
-      "time": "18:17:22",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A (no retake)"
-    },
-    {
-      "time": "18:17:22",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "18:17:15",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "18:14:36",
-      "actor": "chris",
-      "role": "Student",
-      "action": "QUIZ_COMPLETE",
-      "target": "RBAC Tunnels",
-      "decision": "ALLOW",
-      "reason": "Finished all 3 questions (Score: 300)"
-    },
-    {
-      "time": "18:14:36",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "C: Admin",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 300)"
-    },
-    {
-      "time": "18:14:31",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "B: Roles",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 200)"
-    },
-    {
-      "time": "18:14:25",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
-    },
-    {
-      "time": "18:14:16",
-      "actor": "chris",
-      "role": "Student",
-      "action": "LOGIN",
-      "target": "chris (Student)",
-      "decision": "ALLOW",
-      "reason": "Logged in"
-    },
-    {
-      "time": "18:13:52",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:13:31",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:13:10",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:12:50",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:12:28",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:12:08",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:11:47",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:11:26",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:11:06",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:10:47",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:10:26",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:10:06",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:09:44",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:09:22",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:09:00",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:08:39",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:08:18",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:07:56",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:07:35",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:07:14",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:06:53",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:06:32",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:06:11",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:05:50",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:05:29",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:05:08",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:04:47",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:04:26",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:04:05",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:03:42",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:03:21",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_MISS",
-      "target": "A: IP Addresses",
-      "decision": "DENY",
-      "reason": "Incorrect tunnel choice A"
-    },
-    {
-      "time": "18:02:59",
-      "actor": "chris",
-      "role": "Student",
-      "action": "TUNNEL_CLEAR",
-      "target": "A: Least Privilege",
-      "decision": "ALLOW",
-      "reason": "+100 PTS (Score: 100)"
     }
   ]
 }

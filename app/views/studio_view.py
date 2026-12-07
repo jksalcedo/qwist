@@ -139,6 +139,17 @@ def build_studio_view(app_state: dict, navigate):
     status_msg = ft.Text("", size=12, weight=ft.FontWeight.W_600, visible=False)
     questions_list_col = ft.Column(spacing=8, tight=True)
 
+    def safe_update(control: ft.Control):
+        if getattr(control, "page", None) is not None:
+            control.update()
+
+    def can_edit_quiz() -> bool:
+        return (
+            store.has_perm(app_state, "quiz:write")
+            or store.has_perm(app_state, "quiz:create")
+            or actor.get("role") in STUDIO_ALLOWED_ROLES
+        )
+
     def set_status(msg: str, is_error: bool = False):
         status_msg.value = msg
         status_msg.color = "#dc2626" if is_error else "#047857"
@@ -208,9 +219,8 @@ def build_studio_view(app_state: dict, navigate):
             )
 
         correct_tunnel_select.value = str(min(prev_correct, count - 1))
-        if tunnel_inputs_col.page:
-            tunnel_inputs_col.update()
-            correct_tunnel_select.update()
+        safe_update(tunnel_inputs_col)
+        safe_update(correct_tunnel_select)
 
     def refresh_studio():
         folders = app_state.get("folders") or []
@@ -254,13 +264,12 @@ def build_studio_view(app_state: dict, navigate):
                         sync_folders_to_quizzes(chosen)
                         store.save_state(app_state)
                     refresh_studio()
-                    if root_container.page:
-                        root_container.update()
+                    safe_update(root_container)
 
                 def on_approve_folder(e, folder_obj=f):
                     if not store.has_perm(app_state, "quiz:approve"):
                         set_status("Only Admin can approve DRAFT folders.", is_error=True)
-                        status_msg.update()
+                        safe_update(status_msg)
                         return
                     folder_obj["status"] = "PUBLISHED"
                     sync_folders_to_quizzes(folder_obj)
@@ -274,8 +283,7 @@ def build_studio_view(app_state: dict, navigate):
                     store.save_state(app_state)
                     set_status(f"Approved and published \"{folder_obj.get('title')}\".")
                     refresh_studio()
-                    if root_container.page:
-                        root_container.update()
+                    safe_update(root_container)
 
                 row_items = [
                     ft.Column(
@@ -364,8 +372,7 @@ def build_studio_view(app_state: dict, navigate):
                     )
                     store.save_state(app_state)
                     refresh_studio()
-                    if root_container.page:
-                        root_container.update()
+                    safe_update(root_container)
 
                 questions_list_col.controls.append(
                     ft.Container(
@@ -396,19 +403,19 @@ def build_studio_view(app_state: dict, navigate):
         title = (new_folder_title.value or "").strip()
         if not title:
             set_status("Please enter a folder name.", is_error=True)
-            status_msg.update()
+            safe_update(status_msg)
             return
 
-        if not store.has_perm(app_state, "quiz:write"):
+        if not can_edit_quiz():
             store.record_audit(
                 app_state,
                 "FOLDER_CREATE",
                 title,
                 "DENY",
-                f"{actor.get('role')} lacks quiz:write",
+                f"{actor.get('role')} lacks quiz write permission",
             )
-            set_status(f"Access denied: {actor.get('name')} ({actor.get('role')}) lacks quiz:write.", is_error=True)
-            status_msg.update()
+            set_status(f"Access denied: {actor.get('name')} ({actor.get('role')}) lacks permission.", is_error=True)
+            safe_update(status_msg)
             return
 
         folder = {
@@ -426,7 +433,7 @@ def build_studio_view(app_state: dict, navigate):
         new_folder_title.value = ""
         set_status(f"Created folder \"{title}\". Now add up to {MAX_QUESTIONS_PER_FOLDER} questions.")
         refresh_studio()
-        root_container.update()
+        safe_update(root_container)
 
     def handle_target_folder_change(e):
         selected_folder_id["value"] = target_folder_select.value or None
@@ -435,7 +442,7 @@ def build_studio_view(app_state: dict, navigate):
             sync_folders_to_quizzes(folder)
             store.save_state(app_state)
         refresh_studio()
-        root_container.update()
+        safe_update(root_container)
 
     def handle_clear_question(e):
         question_prompt_input.value = ""
@@ -444,25 +451,25 @@ def build_studio_view(app_state: dict, navigate):
                 tf.value = ""
         correct_tunnel_select.value = "0"
         set_status("", is_error=False)
-        root_container.update()
+        safe_update(root_container)
 
     def handle_save_question(e):
         folder = get_selected_folder()
         if not folder:
             set_status("Please create or select a folder first.", is_error=True)
-            status_msg.update()
+            safe_update(status_msg)
             return
 
-        if not store.has_perm(app_state, "quiz:write"):
+        if not can_edit_quiz():
             store.record_audit(
                 app_state,
                 "QUESTION_ADD",
                 folder.get("title", "Folder"),
                 "DENY",
-                f"{actor.get('role')} lacks quiz:write",
+                f"{actor.get('role')} lacks quiz write permission",
             )
-            set_status(f"Access denied: {actor.get('name')} ({actor.get('role')}) lacks quiz:write.", is_error=True)
-            status_msg.update()
+            set_status(f"Access denied: {actor.get('name')} ({actor.get('role')}) lacks permission.", is_error=True)
+            safe_update(status_msg)
             return
 
         q_list = folder.setdefault("questions", [])
@@ -471,7 +478,7 @@ def build_studio_view(app_state: dict, navigate):
                 f"Maximum of {MAX_QUESTIONS_PER_FOLDER} questions reached for \"{folder.get('title')}\".",
                 is_error=True,
             )
-            status_msg.update()
+            safe_update(status_msg)
             return
 
         prompt = (question_prompt_input.value or "").strip()
@@ -484,7 +491,7 @@ def build_studio_view(app_state: dict, navigate):
 
         if not prompt or not options or any(not opt for opt in options):
             set_status("Fill out the question prompt and every tunnel choice.", is_error=True)
-            status_msg.update()
+            safe_update(status_msg)
             return
 
         q_list.append(
@@ -515,7 +522,7 @@ def build_studio_view(app_state: dict, navigate):
 
         set_status(f"Saved question ({len(q_list)}/{MAX_QUESTIONS_PER_FOLDER}) to \"{folder.get('title')}\".")
         refresh_studio()
-        root_container.update()
+        safe_update(root_container)
 
     tunnel_count_select.on_change = rebuild_tunnel_inputs
     target_folder_select.on_change = handle_target_folder_change
