@@ -311,8 +311,8 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         ):
             try:
                 ctrl.update()
-            except Exception:
-                pass
+            except RuntimeError as exc:
+                print(f"HUD update skipped: {exc}")
 
     def set_toast(msg: str, kind: str = "info"):
         run_state["status_msg"] = msg
@@ -477,7 +477,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
                     f"+100 PTS (Score: {run_state['score']})",
                 )
                 store.save_state(app_state)
-                set_toast(f" {letter}! +100 ({label})", "ok")
+                set_toast(f"{letter}! +100 pts ({label})", "ok")
             else:
                 store.record_audit(
                     app_state,
@@ -894,8 +894,8 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
             if mounted:
                 try:
                     game_canvas.update()
-                except Exception:
-                    pass
+                except RuntimeError as exc:
+                    print(f"Canvas update skipped: {exc}")
             await asyncio.sleep(dt)
 
     refresh_hud()
