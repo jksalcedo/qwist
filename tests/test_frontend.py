@@ -216,16 +216,45 @@ class TestFrontend(unittest.TestCase):
         student_id = self._create_user("student_users_ui", "Student")
         view = users_view.build_users_view(app_state, Mock())
 
-        self.assertIsNone(view.content.scroll)
-        tab_view = _find_control(view, ft.TabBarView, lambda control: True)
-        self.assertTrue(all(not control.expand for control in tab_view.controls))
-        self.assertEqual(
-            _find_control(view, ft.Tabs, lambda control: control.length == 2).length,
-            2,
-        )
-        tab_bar = _find_control(view, ft.TabBar, lambda control: len(control.tabs) == 2)
-        labels = [tab.label for tab in tab_bar.tabs]
+        self.assertEqual(view.content.scroll, ft.ScrollMode.AUTO)
+        tab_buttons = [
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Button)
+            and control.content in ("Manage users", "Create user")
+        ]
+        labels = [button.content for button in tab_buttons]
         self.assertEqual(labels, ["Manage users", "Create user"])
+
+        def contains_text(control, text):
+            return any(
+                isinstance(child, ft.Text) and child.value == text
+                for child in _walk_controls(control)
+            )
+
+        manage_content = next(
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.ResponsiveRow)
+            and len(control.controls) == 2
+            and any(
+                isinstance(child, ft.TextField) and child.label == "Search users"
+                for child in _walk_controls(control)
+            )
+        )
+        create_content = next(
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.ResponsiveRow)
+            and not control.visible
+            and contains_text(control, "New account")
+        )
+        self.assertTrue(manage_content.visible)
+        self.assertFalse(create_content.visible)
+        tab_buttons[1].on_click(None)
+        self.assertFalse(manage_content.visible)
+        self.assertTrue(create_content.visible)
+        tab_buttons[0].on_click(None)
 
         search = _find_control(
             view, ft.TextField, lambda control: control.label == "Search users"
@@ -237,8 +266,8 @@ class TestFrontend(unittest.TestCase):
             for control in _walk_controls(view)
             if isinstance(control, ft.Text)
         ]
-        self.assertIn("@student_users_ui", visible_text)
-        self.assertNotIn("@admin_users_ui", visible_text)
+        self.assertTrue(any("@student_users_ui" in text for text in visible_text))
+        self.assertFalse(any("@admin_users_ui" in text for text in visible_text))
 
         search.value = ""
         search.on_change(None)
@@ -248,7 +277,7 @@ class TestFrontend(unittest.TestCase):
             if isinstance(control, ft.Container)
             and callable(control.on_click)
             and any(
-                isinstance(child, ft.Text) and child.value == "@admin_users_ui"
+                isinstance(child, ft.Text) and "@admin_users_ui" in child.value
                 for child in _walk_controls(control)
             )
         )
@@ -258,11 +287,11 @@ class TestFrontend(unittest.TestCase):
             for control in _walk_controls(view)
             if isinstance(control, ft.Text)
         ]
-        self.assertIn("Username: admin_users_ui", visible_text)
+        self.assertIn("@admin_users_ui", visible_text)
 
         reveal_email = _find_control(
             view,
-            ft.TextButton,
+            ft.OutlinedButton,
             lambda control: control.content == "Reveal email",
         )
         reveal_email.on_click(None)
@@ -280,7 +309,7 @@ class TestFrontend(unittest.TestCase):
             if isinstance(control, ft.Container)
             and callable(control.on_click)
             and any(
-                isinstance(child, ft.Text) and child.value == "@student_users_ui"
+                isinstance(child, ft.Text) and "@student_users_ui" in child.value
                 for child in _walk_controls(control)
             )
         )
@@ -347,7 +376,7 @@ class TestFrontend(unittest.TestCase):
         ).value = self.password
         _find_control(
             view,
-            ft.Button,
+            ft.OutlinedButton,
             lambda control: control.content == "Deactivate account",
         ).on_click(None)
         row = self.conn.execute(
