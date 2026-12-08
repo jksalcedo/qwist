@@ -83,11 +83,18 @@ def build_rbac_view(app_state: dict, navigate):
         value="3",
         bgcolor="#ffffff",
         color="#1a1614",
+        text_style=ft.TextStyle(color="#1a1614"),
         width=200,
         options=[
-            ft.dropdown.Option("2", "2 Tunnels (A-B)"),
-            ft.dropdown.Option("3", "3 Tunnels (A-C)"),
-            ft.dropdown.Option("4", "4 Tunnels (A-D)"),
+            ft.dropdown.Option(
+                "2", "2 Tunnels (A-B)", style=ft.ButtonStyle(color="#1a1614")
+            ),
+            ft.dropdown.Option(
+                "3", "3 Tunnels (A-C)", style=ft.ButtonStyle(color="#1a1614")
+            ),
+            ft.dropdown.Option(
+                "4", "4 Tunnels (A-D)", style=ft.ButtonStyle(color="#1a1614")
+            ),
         ],
     )
     question_prompt_input = ft.TextField(
@@ -102,6 +109,7 @@ def build_rbac_view(app_state: dict, navigate):
         value="0",
         bgcolor="#ffffff",
         color="#1a1614",
+        text_style=ft.TextStyle(color="#1a1614"),
         width=180,
     )
     save_question_btn = ft.Button(
@@ -166,7 +174,13 @@ def build_rbac_view(app_state: dict, navigate):
                     color="#1a1614",
                 )
             )
-            correct_tunnel_select.options.append(ft.dropdown.Option(str(i), f"Tunnel {letter}"))
+            correct_tunnel_select.options.append(
+                ft.dropdown.Option(
+                    str(i),
+                    f"Tunnel {letter}",
+                    style=ft.ButtonStyle(color="#1a1614"),
+                )
+            )
 
         correct_tunnel_select.value = str(min(prev_correct, count - 1))
         if update_ui:

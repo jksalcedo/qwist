@@ -33,6 +33,7 @@ def _session_from_payload(
         "username": user["username"],
         "roles": roles,
         "permissions": sorted(permissions),
+        "must_change_password": bool(user["must_change_password"]),
         "jti": payload["jti"],
         "expires_at": datetime.fromtimestamp(
             payload["exp"], tz=timezone.utc
@@ -161,7 +162,6 @@ def login(
         {
             "token": issued["token"],
             "expires_at": issued["expires_at"],
-            "must_change_password": bool(user["must_change_password"]),
         }
     )
     return session
