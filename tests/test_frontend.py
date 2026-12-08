@@ -216,6 +216,9 @@ class TestFrontend(unittest.TestCase):
         student_id = self._create_user("student_users_ui", "Student")
         view = users_view.build_users_view(app_state, Mock())
 
+        self.assertIsNone(view.content.scroll)
+        tab_view = _find_control(view, ft.TabBarView, lambda control: True)
+        self.assertTrue(all(not control.expand for control in tab_view.controls))
         self.assertEqual(
             _find_control(view, ft.Tabs, lambda control: control.length == 2).length,
             2,
