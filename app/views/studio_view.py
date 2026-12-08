@@ -135,14 +135,14 @@ def build_studio_view(app_state: dict, navigate):
         label="Question Prompt",
         hint_text="Enter the question for the runner...",
         bgcolor="#ffffff",
-        color="#1a1614",
+        color="#000000",
     )
     tunnel_inputs_col = ft.Column(spacing=8, tight=True)
     correct_tunnel_select = ft.Dropdown(
         label="Correct Tunnel",
         value="0",
         bgcolor="#ffffff",
-        color="#1a1614",
+        color="#000000",
         width=180,
     )
     save_question_btn = ft.Button(
