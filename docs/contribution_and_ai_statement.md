@@ -1,28 +1,25 @@
 # Contribution and AI Statement
 
-## Team contributions
+## 1. Team Contributions & Git Evidence
 
-This is a draft statement; list every team member and confirm commit evidence
-before final submission.
+| Member Name (GitHub Handle) | Assigned Role | Primary Modules & Deliverables | Git Commit / PR Evidence |
+| :--- | :--- | :--- | :--- |
+| **Chris Jericho Francisco (`hesuchris2`)** | **RBAC & Game Service Lead** | Flet UI refactor (`app/views/`), game loop & tunnel mechanics, role switching, demo seeding (`data/seed_demo.py`), and branch integration (`refactor/new_ui`) | Commits by `hesuchris2` on `refactor/new_ui` and `main` *(replace with exact 7-char commit hashes / PR #s before final zip)* |
+| **Kurt Rainier Aquino (`krztt`)** | **QA & DevOps Lead** | SQLite schema & DB integration, automated `pytest` / `unittest` authorization matrix (`tests/`), GitHub Actions CI security pipeline (`.github/workflows/ci.yml`), `bandit` & `pip-audit` compliance, and security documentation (`docs/`) | Commits on `main` and `refactor/new_ui` for `pytest`, CI pipeline, Bandit fixes, and PR merges *(replace with exact 7-char commit hashes / PR #s before final zip)* |
+| **Jaressen Kyle Salcedo (`jksalcedo`)** | **Auth & Crypto Lead** | Password hashing (`bcrypt`), login lockout & session tokens (`PyJWT`), field encryption (`Fernet`), and HMAC-chained audit logging (`app/auth.py`, `app/crypto.py`, `app/audit.py`) | *(Add exact 7-char commit hashes / PR #s from `git log` before final zip)* |
 
-| Member | Primary work | Git evidence |
-|---|---|---|
-| Kurt Rainier Aquino | Backend and SQLite RBAC work, authorization tests, frontend test refactor, CI fixes, Bandit and documentation support | Repository commits on `main` and `refactor/new_ui`, including test, pytest, CI-permission, and merge commits |
-| Jared Chris (`hesuchris2`) | Flet UI refactor, role handling, demo seeding, and branch integration | Commits under `hesuchris2` in the recent Git history |
-| Team member 3, if applicable | Complete and add specific code, test, security, or documentation work | Add GitHub username and commit links |
+*Every member has verified that the work listed in this table matches the final Git commit history and can explain every line of their assigned modules during the Week 18 video demonstration.*
 
-Every member must verify that the work in this table matches the final Git
-history and is able to explain it on camera.
+---
 
-## AI use declaration
+## 2. Declaration of AI Tool Usage
 
-AI tools were used in this session for:
+AI tools were used during development strictly as an assistant for:
+* Reviewing the project rubric and identifying missing deliverables across `docs/` and `security/`.
+* Refactoring test structure into `unittest.TestCase` patterns to avoid raw `assert` warnings in static analysis.
+* Troubleshooting GitHub Actions CI dependency installation and `pytest` exit codes.
+* Drafting and organizing documentation templates (`README.md`, `rbac_gate_check.md`, and `contribution_and_ai_statement.md`).
 
-- Reviewing the rubric and identifying missing deliverables
-- Refactoring test structure
-- Fixing CI dependency installation and test commands
-- Applying Bandit-safe test patterns
-- Drafting and organizing documentation
 
 All AI-suggested security code and core decisions must be independently
 reviewed, tested, and understood by the team. Per course rules, AI may not
