@@ -10,6 +10,7 @@ from app import config, db
 from app.errors import AppError
 from app.services import auth
 from app.views.audit_view import build_audit_view
+from app.views.change_password_view import build_change_password_view
 from app.views.game_view import build_game_view
 from app.views.login_view import build_login_view
 from app.views.menu_view import build_menu_view
@@ -18,7 +19,16 @@ from app.views.studio_view import build_studio_view
 from app.views.teacher_view import build_teacher_view
 from app.views.users_view import build_users_view
 
-PROTECTED_ROUTES = {"menu", "game", "studio", "teacher", "rbac", "audit", "users"}
+PROTECTED_ROUTES = {
+    "menu",
+    "game",
+    "studio",
+    "teacher",
+    "rbac",
+    "audit",
+    "users",
+    "change_password",
+}
 
 
 def _prepare_database() -> None:
@@ -36,7 +46,7 @@ def _prepare_database() -> None:
 
 
 def main(page: ft.Page):
-    page.title = "PathRunner LMS • RBAC Cavern"
+    page.title = "Qwist"
     page.padding = 0
     page.bgcolor = "#f2b082"
 
@@ -77,11 +87,17 @@ def main(page: ft.Page):
 
     def navigate(route: str):
         target = (route or "login").strip().lower()
-        if target in PROTECTED_ROUTES and not _has_valid_session():
+        has_session = bool(app_state.get("token")) and _has_valid_session()
+        if target in PROTECTED_ROUTES and not has_session:
             target = "login"
+        elif has_session and app_state["session"].get("must_change_password"):
+            if target != "change_password":
+                target = "change_password"
 
         if target == "login":
             view = build_login_view(app_state, navigate)
+        elif target == "change_password":
+            view = build_change_password_view(app_state, navigate)
         elif target == "menu":
             view = build_menu_view(app_state, navigate)
         elif target == "game":

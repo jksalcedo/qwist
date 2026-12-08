@@ -97,6 +97,7 @@ def build_teacher_view(app_state: dict, navigate):
         label="Target Course",
         bgcolor="#ffffff",
         color="#1a1614",
+        text_style=ft.TextStyle(color="#1a1614"),
         expand=True,
     )
     new_course_title_input = ft.TextField(
@@ -131,11 +132,18 @@ def build_teacher_view(app_state: dict, navigate):
         value="3",
         bgcolor="#ffffff",
         color="#1a1614",
+        text_style=ft.TextStyle(color="#1a1614"),
         expand=True,
         options=[
-            ft.dropdown.Option("2", "2 Tunnels (A - B)"),
-            ft.dropdown.Option("3", "3 Tunnels (A - C)"),
-            ft.dropdown.Option("4", "4 Tunnels (A - D)"),
+            ft.dropdown.Option(
+                "2", "2 Tunnels (A - B)", style=ft.ButtonStyle(color="#1a1614")
+            ),
+            ft.dropdown.Option(
+                "3", "3 Tunnels (A - C)", style=ft.ButtonStyle(color="#1a1614")
+            ),
+            ft.dropdown.Option(
+                "4", "4 Tunnels (A - D)", style=ft.ButtonStyle(color="#1a1614")
+            ),
         ],
     )
     correct_tunnel_select = ft.Dropdown(
@@ -143,6 +151,7 @@ def build_teacher_view(app_state: dict, navigate):
         value="0",
         bgcolor="#ffffff",
         color="#1a1614",
+        text_style=ft.TextStyle(color="#1a1614"),
         expand=True,
     )
     tunnel_inputs_col = ft.Column(spacing=8, tight=True)
@@ -203,6 +212,7 @@ def build_teacher_view(app_state: dict, navigate):
             ft.dropdown.Option(
                 c["id"],
                 f"{c.get('title', 'Course')} ({c.get('status', 'DRAFT')})",
+                style=ft.ButtonStyle(color="#1a1614"),
             )
             for c in course_list
         ]
@@ -238,7 +248,11 @@ def build_teacher_view(app_state: dict, navigate):
                 )
             )
             correct_tunnel_select.options.append(
-                ft.dropdown.Option(str(i), f"Tunnel {letter} (Safe Path)")
+                ft.dropdown.Option(
+                    str(i),
+                    f"Tunnel {letter} (Safe Path)",
+                    style=ft.ButtonStyle(color="#1a1614"),
+                )
             )
 
         correct_tunnel_select.value = str(min(prev_correct, count - 1))
