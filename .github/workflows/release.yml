@@ -83,8 +83,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.prepare.outputs.checkout_ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -110,8 +108,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.prepare.outputs.checkout_ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -166,8 +162,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.prepare.outputs.checkout_ref }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -213,8 +207,6 @@ jobs:
       - name: Check out target commit
         if: needs.prepare.outputs.tag_exists != 'true'
         uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.prepare.outputs.checkout_ref }}
       - name: Create and push tag
         if: needs.prepare.outputs.tag_exists != 'true'
         env:
