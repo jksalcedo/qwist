@@ -31,7 +31,7 @@ def build_menu_view(app_state: dict, navigate):
     app_state["current_user"] = session["user"]
     app_state["currentUserId"] = session["user_id"]
 
-    content_col = ft.Column(spacing=16, scroll=ft.ScrollMode.AUTO)
+    content_col = ft.Column(spacing=14, scroll=ft.ScrollMode.AUTO)
     mounted = False
 
     def rebuild_ui():
@@ -42,7 +42,11 @@ def build_menu_view(app_state: dict, navigate):
             return
 
         user = active_session["user"]
-        roles_str = ", ".join(active_session.get("roles") or []) or "User"
+        roles_list = active_session.get("roles") or []
+        roles_str = ", ".join(roles_list) or "User"
+        roles_lower = {str(r).strip().lower() for r in roles_list}
+        is_teacher = "teacher" in roles_lower
+        is_admin = "admin" in roles_lower
         perms = set(active_session.get("permissions") or [])
 
         try:
@@ -81,6 +85,8 @@ def build_menu_view(app_state: dict, navigate):
                 pass
             app_state.pop("token", None)
             app_state.pop("session", None)
+            app_state.pop("current_user", None)
+            app_state.pop("currentUserId", None)
             navigate("login")
 
         actor_dot = ft.Container(
@@ -245,7 +251,7 @@ def build_menu_view(app_state: dict, navigate):
                 f'Ready for "{c_title}".'
             )
 
-        action_buttons = [
+        primary_actions = [
             ft.Button(
                 "Start Cavern Run",
                 bgcolor="#18181b",
@@ -256,41 +262,45 @@ def build_menu_view(app_state: dict, navigate):
             )
         ]
 
-        extra_nav_buttons = []
-        if "user:create" in perms:
-            extra_nav_buttons.append(
-                ft.OutlinedButton(
-                    "Create User",
-                    expand=True,
-                    on_click=lambda e: navigate("users"),
-                )
-            )
-        if "course:create" in perms or "question:create" in perms:
-            extra_nav_buttons.append(
-                ft.OutlinedButton(
-                    "Teacher Builder",
-                    expand=True,
+        if is_teacher or is_admin or "course:create" in perms or "question:create" in perms:
+            primary_actions.append(
+                ft.Button(
+                    "+ Add Quiz",
+                    bgcolor="#047857",
+                    color="#ffffff",
+                    height=44,
                     on_click=lambda e: navigate("teacher"),
                 )
             )
-        if "course:approve" in perms or "course:create" in perms:
-            extra_nav_buttons.append(
+
+        secondary_actions = []
+        if "user:create" in perms or is_admin:
+            secondary_actions.append(
+                ft.OutlinedButton(
+                    "Create User",
+                    on_click=lambda e: navigate("users"),
+                )
+            )
+        if "course:approve" in perms or "course:create" in perms or is_teacher or is_admin:
+            secondary_actions.append(
                 ft.OutlinedButton(
                     "Quiz Studio",
-                    expand=True,
                     on_click=lambda e: navigate("studio"),
                 )
             )
         if "audit:read" in perms or "audit:verify" in perms:
-            extra_nav_buttons.append(
+            secondary_actions.append(
                 ft.OutlinedButton(
                     "Audit Log",
-                    expand=True,
                     on_click=lambda e: navigate("audit"),
                 )
             )
 
-        extra_nav_row = ft.Row(extra_nav_buttons, spacing=8, wrap=True) if extra_nav_buttons else ft.Container()
+        secondary_row = (
+            ft.Row(secondary_actions, spacing=8, wrap=True)
+            if secondary_actions
+            else ft.Container(visible=False)
+        )
 
         audit_rows = []
         for entry in audit_entries:
@@ -337,7 +347,7 @@ def build_menu_view(app_state: dict, navigate):
                     ),
                     ft.Text(
                         "PathRunner LMS",
-                        size=32,
+                        size=30,
                         weight=ft.FontWeight.BOLD,
                         color="#1a1614",
                         text_align=ft.TextAlign.CENTER,
@@ -355,8 +365,8 @@ def build_menu_view(app_state: dict, navigate):
             ),
             course_summary,
             ft.Text(hint_text, size=12, color="#57534e", text_align=ft.TextAlign.CENTER),
-            ft.Row(action_buttons, spacing=10),
-            extra_nav_row,
+            ft.Row(primary_actions, spacing=10),
+            secondary_row,
             ft.Divider(height=1, color="#d4d4d8"),
             ft.Row(
                 [
@@ -382,14 +392,14 @@ def build_menu_view(app_state: dict, navigate):
         content=content_col,
         width=560,
         padding=24,
-        bgcolor="#fbf6ee",
+        bgcolor="#ffffff",
         border_radius=24,
         border=ft.Border.all(2.5, "#1a1614"),
     )
 
     return ft.Container(
         content=card,
-        bgcolor="#f2b082",
+        bgcolor="#ffffff",
         expand=True,
         padding=20,
         alignment=ft.Alignment.CENTER,
