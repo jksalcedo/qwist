@@ -46,6 +46,7 @@ ROLE_PERMISSIONS = {
         "user:read_pii",
         "user:create",
         "user:update",
+        "user:delete",
         "user:deactivate",
         "user:reactivate",
         "user:reset_password",

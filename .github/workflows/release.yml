@@ -1,0 +1,253 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release version (for example, 1.0.0 or 1.0.0-beta.1)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build_version: ${{ steps.version.outputs.build_version }}
+      tag_name: ${{ steps.version.outputs.tag_name }}
+      tag_exists: ${{ steps.version.outputs.tag_exists }}
+      checkout_ref: ${{ steps.version.outputs.checkout_ref }}
+      is_prerelease: ${{ steps.version.outputs.is_prerelease }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Resolve release version and tag
+        id: version
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          TARGET_SHA: ${{ github.sha }}
+          INPUT_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            version="${REF_NAME#v}"
+          else
+            version="${INPUT_VERSION#v}"
+          fi
+
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Version must use the format X.Y.Z or X.Y.Z-prerelease (received: '$version')." >&2
+            exit 1
+          fi
+
+          tag_name="v${version}"
+          build_version="${version%%-*}"
+          if [[ "$version" == *-* ]]; then
+            is_prerelease="true"
+          else
+            is_prerelease="false"
+          fi
+
+          if [[ "$REF_TYPE" == "tag" ]]; then
+            tag_exists="true"
+            checkout_ref="refs/tags/${tag_name}"
+          elif git ls-remote --exit-code --tags origin "refs/tags/${tag_name}" >/dev/null 2>&1; then
+            tag_exists="true"
+            checkout_ref="refs/tags/${tag_name}"
+            echo "Found existing tag ${tag_name}; building from ${checkout_ref}."
+          else
+            tag_exists="false"
+            checkout_ref="${TARGET_SHA}"
+            echo "Tag ${tag_name} not found; building from ${TARGET_SHA} and creating ${tag_name}."
+          fi
+
+          {
+            echo "version=${version}"
+            echo "build_version=${build_version}"
+            echo "tag_name=${tag_name}"
+            echo "tag_exists=${tag_exists}"
+            echo "checkout_ref=${checkout_ref}"
+            echo "is_prerelease=${is_prerelease}"
+          } >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: [prepare]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.checkout_ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run tests
+        env:
+          JWT_SECRET: "ci-dummy-jwt-secret-key-at-least-32-chars"
+          AUDIT_KEY: "ci-dummy-audit-hmac-key-for-testing"
+          FERNET_KEY: "ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg="
+        run: python -m pytest -v
+      - name: Run Bandit
+        run: python -m bandit -r . -x ./.venv -q
+      - name: Run pip-audit
+        run: python -m pip_audit -r requirements-dev.txt
+
+  android:
+    needs: [prepare, test]
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_BUILD_VERSION: ${{ needs.prepare.outputs.build_version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.checkout_ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install app dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Accept Android SDK licenses
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(command -v sdkmanager || true)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            SDKMANAGER="$(find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          fi
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "sdkmanager not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          set +o pipefail
+          yes 2>/dev/null | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
+      - name: Build Android APK
+        run: >-
+          flet build apk
+          --module-name main
+          --project qwist
+          --product "Qwist"
+          --company "Git-Ling"
+          --bundle-id com.gitling.qwist
+          --build-version "$RELEASE_BUILD_VERSION"
+          --build-number "$GITHUB_RUN_NUMBER"
+          --python-version 3.12
+          --yes
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Qwist-Android-v${{ needs.prepare.outputs.version }}
+          path: build/apk/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    needs: [prepare, test]
+    runs-on: windows-latest
+    env:
+      RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+      RELEASE_BUILD_VERSION: ${{ needs.prepare.outputs.build_version }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.checkout_ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install app dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Build Windows desktop app
+        run: >-
+          flet build windows
+          --module-name main
+          --project qwist
+          --product "Qwist"
+          --company "Git-Ling"
+          --bundle-id com.gitling.qwist
+          --build-version "$env:RELEASE_BUILD_VERSION"
+          --build-number "$env:GITHUB_RUN_NUMBER"
+          --python-version 3.12
+          --yes
+      - name: Package Windows desktop app
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if (-not (Test-Path "build\windows")) {
+            throw "Flet did not create build\windows."
+          }
+          Compress-Archive `
+            -Path "build\windows\*" `
+            -DestinationPath "Qwist-Windows-v$env:RELEASE_VERSION.zip"
+      - name: Upload Windows desktop package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Qwist-Windows-v${{ needs.prepare.outputs.version }}
+          path: Qwist-Windows-v${{ needs.prepare.outputs.version }}.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: [prepare, android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out target commit
+        if: needs.prepare.outputs.tag_exists != 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.checkout_ref }}
+      - name: Create and push tag
+        if: needs.prepare.outputs.tag_exists != 'true'
+        env:
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag_name }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$RELEASE_TAG" -m "Release $RELEASE_TAG"
+          git push origin "refs/tags/$RELEASE_TAG"
+      - name: Download release packages
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag_name }}
+          IS_PRERELEASE: ${{ needs.prepare.outputs.is_prerelease }}
+        shell: bash
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+          else
+            args=(
+              release create "$RELEASE_TAG" dist/*
+              --title "Qwist $RELEASE_TAG"
+              --generate-notes
+            )
+            if [[ "$IS_PRERELEASE" == "true" ]]; then
+              args+=(--prerelease)
+            fi
+            gh "${args[@]}"
+          fi
