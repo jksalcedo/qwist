@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local databases and backups (contain live data, never commit)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+backups/
+*.bak
+
+# Legacy Flet demo state (contains user records from the old JSON store)
+pathrunner_state.json
