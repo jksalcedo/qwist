@@ -280,7 +280,11 @@ def build_login_view(app_state: dict, navigate):
             password_input,
             submit_btn,
         ):
-            if getattr(ctrl, "page", None) is not None:
+            try:
+                page = ctrl.page
+            except RuntimeError:
+                continue
+            if page is not None:
                 ctrl.update()
 
     def _set_busy(busy: bool):

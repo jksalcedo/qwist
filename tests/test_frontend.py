@@ -134,7 +134,7 @@ class TestFrontend(unittest.TestCase):
         app_main.main(page)
         self.addCleanup(page.on_disconnect, None)
 
-        self.assertIn("PathRunner LMS", page.title)
+        self.assertEqual(page.title, "Qwist")
         page.add.assert_called_once()
         self.assertEqual(len(controls), 1)
         root_slot = controls[0]
@@ -206,8 +206,10 @@ class TestFrontend(unittest.TestCase):
         )
         game = game_view.build_game_view(page, app_state, navigate)
         self.assertIsInstance(game, ft.Stack)
-        page.run_task.assert_called_once()
-        self.assertTrue(callable(page.run_task.call_args.args[0]))
+        self.assertEqual(page.run_task.call_count, 2)
+        self.assertTrue(
+            all(callable(call.args[0]) for call in page.run_task.call_args_list)
+        )
 
     def test_users_view_has_management_and_creation_tabs_for_admin(self):
         app_state = self._authenticated_state("admin_users_ui", "Admin")
