@@ -122,3 +122,26 @@ the IAS ZIP.
 and marked `ias-final` if the repository is shared.
 
 **Learned and next:** Record the demo from the unzipped final submission.
+
+## 2026-12-08, Entry 9 (written by: Jaressen Kyle Salcedo)
+
+**Built or decided:** Implemented the database-backed security core: bcrypt
+password hashing, login lockout and signed JWT sessions, Fernet field
+encryption, HMAC-SHA256 audit chaining, central RBAC, the service layer, the
+SQLite schema, and the public API facade.
+
+**Problem:** The legacy Flet app kept users and passwords in a local JSON file
+and enforced roles with a hard-coded dictionary, so passwords were recoverable
+and authorization did not follow the database.
+
+**Fix:** Replaced the legacy path with `data/schema.sql`, `app/db.py`,
+`app/rbac.py`, `app/security/*`, `app/services/*`, and `app/api.py`; the views
+now resolve database sessions and call the services.
+
+**Security decision:** Authorization is deny-by-default in the service layer,
+roles and permissions are loaded from SQLite on every request, sensitive
+identity actions require password re-entry, and confidential fields are
+encrypted at rest.
+
+**Learned and next:** Keep the security regression suite next to the SQLite
+authorization tests so PT01-PT10 evidence stays reproducible.
