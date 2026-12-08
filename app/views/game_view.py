@@ -185,11 +185,9 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
 
     def is_mobile_platform() -> bool:
         platform = getattr(page, "platform", None)
-        if platform is not None and hasattr(platform, "is_mobile"):
-            try:
-                return bool(platform.is_mobile())
-            except Exception:
-                pass
+        is_mobile = getattr(platform, "is_mobile", None)
+        if callable(is_mobile):
+            return bool(is_mobile())
         return str(platform).lower() in ("android", "ios", "pageplatform.android", "pageplatform.ios")
 
     async def lock_mobile_landscape():
@@ -198,15 +196,12 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         if hasattr(page, "set_allowed_device_orientations") and hasattr(
             ft, "DeviceOrientation"
         ):
-            try:
-                await page.set_allowed_device_orientations(
-                    [
-                        ft.DeviceOrientation.LANDSCAPE_LEFT,
-                        ft.DeviceOrientation.LANDSCAPE_RIGHT,
-                    ]
-                )
-            except Exception:
-                pass
+            await page.set_allowed_device_orientations(
+                [
+                    ft.DeviceOrientation.LANDSCAPE_LEFT,
+                    ft.DeviceOrientation.LANDSCAPE_RIGHT,
+                ]
+            )
 
     async def restore_mobile_orientations():
         if not is_mobile_platform():
@@ -214,10 +209,7 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
         if hasattr(page, "set_allowed_device_orientations") and hasattr(
             ft, "DeviceOrientation"
         ):
-            try:
-                await page.set_allowed_device_orientations(list(ft.DeviceOrientation))
-            except Exception:
-                pass
+            await page.set_allowed_device_orientations(list(ft.DeviceOrientation))
 
     page.run_task(lock_mobile_landscape)
 

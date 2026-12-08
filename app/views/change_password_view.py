@@ -120,9 +120,9 @@ def build_change_password_view(app_state: dict, navigate):
                 "user": updated_user,
                 "token": result["token"],
                 "expires_at": result["expires_at"],
-                "must_change_password": False,
             }
         )
+        updated_session["must_change_password"] = False
         app_state["session"] = updated_session
         app_state["current_user"] = updated_session["user"]
         app_state["currentUserId"] = updated_session["user_id"]
