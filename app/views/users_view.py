@@ -26,6 +26,7 @@ ERROR_BG = "#fbece8"
 ONLINE_DOT = "#2e8b57"
 
 
+# ---------------------------------------------------------------- style helpers
 def _styled_field(**kwargs) -> ft.TextField:
     """Shared look for the text inputs."""
     idle_border = ft.OutlineInputBorder(
@@ -50,8 +51,94 @@ def _styled_field(**kwargs) -> ft.TextField:
     )
 
 
+def _styled_dropdown(**kwargs) -> ft.Dropdown:
+    """Shared look for dropdowns; falls back to a plain one if a border prop is unsupported."""
+    base = dict(
+        bgcolor=FIELD_BEIGE,
+        color=INK_BLACK,
+        text_style=ft.TextStyle(color=INK_BLACK),
+        text_size=14,
+        **kwargs,
+    )
+    try:
+        return ft.Dropdown(
+            border_color=SUBTLE_BORDER,
+            focused_border_color=INK_BLACK,
+            border_radius=12,
+            **base,
+        )
+    except TypeError:
+        return ft.Dropdown(**base)
+
+
+def _filled_style(bg: str, hover: str) -> ft.ButtonStyle:
+    return ft.ButtonStyle(
+        bgcolor={
+            ft.ControlState.DEFAULT: bg,
+            ft.ControlState.HOVERED: hover,
+            ft.ControlState.DISABLED: DISABLED_INK,
+        },
+        color=CARD_WHITE,
+        icon_color=CARD_WHITE,
+        elevation=0,
+        shape=ft.RoundedRectangleBorder(radius=12),
+    )
+
+
+def _outline_style() -> ft.ButtonStyle:
+    return ft.ButtonStyle(
+        bgcolor={
+            ft.ControlState.DEFAULT: CARD_WHITE,
+            ft.ControlState.HOVERED: FIELD_BEIGE,
+        },
+        color=INK_BLACK,
+        icon_color=INK_BLACK,
+        side=ft.BorderSide(1.5, INK_BLACK),
+        shape=ft.RoundedRectangleBorder(radius=12),
+    )
+
+
+def _tab_style(active: bool) -> ft.ButtonStyle:
+    return ft.ButtonStyle(
+        bgcolor={
+            ft.ControlState.DEFAULT: INK_BLACK if active else CARD_WHITE,
+            ft.ControlState.HOVERED: HOVER_INK if active else FIELD_BEIGE,
+        },
+        color=CARD_WHITE if active else INK_BLACK,
+        elevation=0,
+        side=ft.BorderSide(1.5, INK_BLACK),
+        shape=ft.RoundedRectangleBorder(radius=999),
+    )
+
+
+def _active_pill(is_active: bool) -> ft.Container:
+    return ft.Container(
+        content=ft.Text(
+            "Active" if is_active else "Inactive",
+            size=11,
+            weight=ft.FontWeight.BOLD,
+            # Same pairing the menu uses for Published (green) / Draft (amber)
+            color=OK_FG if is_active else WARN_FG,
+        ),
+        bgcolor=OK_BG if is_active else WARN_BG,
+        padding=ft.Padding.symmetric(horizontal=10, vertical=3),
+        border_radius=999,
+    )
+
+
 def _section_title(text: str) -> ft.Text:
     return ft.Text(text, size=14, weight=ft.FontWeight.BOLD, color=INK_BLACK)
+
+
+def _panel(content: ft.Control) -> ft.Container:
+    """Inner white panel, same look as the menu page's panels."""
+    return ft.Container(
+        content=content,
+        bgcolor=CARD_WHITE,
+        padding=18,
+        border_radius=18,
+        border=ft.Border.all(1.5, SUBTLE_BORDER),
+    )
 
 
 def _password_rules(pw: str) -> list[tuple[str, bool, bool]]:
@@ -128,24 +215,10 @@ def build_users_view(app_state: dict, navigate):
         roles_to_show = [{"id": r, "name": r} for r in PREFERRED_ROLE_ORDER]
 
     # ------------------------------------------------------------------ fields
-    _dropdown_kwargs = dict(
+    role_dropdown = _styled_dropdown(
         label="Account role",
-        bgcolor=FIELD_BEIGE,
-        color=INK_BLACK,
-        text_style=ft.TextStyle(color=INK_BLACK),
-        text_size=14,
         disabled=not can_create_user,
     )
-    try:
-        role_dropdown = ft.Dropdown(
-            border_color=SUBTLE_BORDER,
-            focused_border_color=INK_BLACK,
-            border_radius=12,
-            **_dropdown_kwargs,
-        )
-    except TypeError:
-        role_dropdown = ft.Dropdown(**_dropdown_kwargs)
-
     for r in roles_to_show:
         r_id = str(r.get("id", r.get("role_id", ""))).strip()
         r_name = str(r.get("name", r.get("role_name", r_id))).strip()
@@ -157,7 +230,6 @@ def build_users_view(app_state: dict, navigate):
                     style=ft.ButtonStyle(color=INK_BLACK),
                 )
             )
-
     if role_dropdown.options:
         role_dropdown.value = role_dropdown.options[0].key
 
@@ -166,7 +238,7 @@ def build_users_view(app_state: dict, navigate):
         hint_text="e.g., student.leo",
         prefix_icon=ft.Icons.PERSON_OUTLINE,
         disabled=not can_create_user,
-        autofocus=can_create_user,
+        autofocus=False,
     )
     display_name_input = _styled_field(
         label="Display name",
@@ -197,7 +269,11 @@ def build_users_view(app_state: dict, navigate):
                 ft.Row(
                     [
                         ft.Icon(icon, size=14, color=color),
-                        ft.Text(label, size=11, color=color if (met or violated) else MUTED_BLACK),
+                        ft.Text(
+                            label,
+                            size=11,
+                            color=color if (met or violated) else MUTED_BLACK,
+                        ),
                     ],
                     spacing=6,
                     vertical_alignment=ft.CrossAxisAlignment.CENTER,
@@ -276,19 +352,18 @@ def build_users_view(app_state: dict, navigate):
         _refresh()
 
     user_state = {"items": [], "selected": None, "revealed_email": None}
+
+    # NOTE: none of the filter controls use expand=True; they sit inside
+    # ResponsiveRow containers so layout stays bounded.
     user_search = _styled_field(
         label="Search users",
-        hint_text="Username, display name, masked email, or role",
+        hint_text="Username, name, masked email, or role",
         prefix_icon=ft.Icons.SEARCH,
         on_change=handle_user_filter_change,
-        expand=True,
     )
-    role_filter = ft.Dropdown(
+    role_filter = _styled_dropdown(
         label="Role",
         value="all",
-        bgcolor=FIELD_BEIGE,
-        color=INK_BLACK,
-        text_style=ft.TextStyle(color=INK_BLACK),
         options=[
             ft.dropdown.Option(
                 "all", "All roles", style=ft.ButtonStyle(color=INK_BLACK)
@@ -304,14 +379,10 @@ def build_users_view(app_state: dict, navigate):
             if role.get("id") is not None
         ],
         on_select=handle_user_filter_change,
-        expand=True,
     )
-    sort_filter = ft.Dropdown(
+    sort_filter = _styled_dropdown(
         label="Sort by",
         value="username",
-        bgcolor=FIELD_BEIGE,
-        color=INK_BLACK,
-        text_style=ft.TextStyle(color=INK_BLACK),
         options=[
             ft.dropdown.Option(
                 value, label, style=ft.ButtonStyle(color=INK_BLACK)
@@ -324,19 +395,13 @@ def build_users_view(app_state: dict, navigate):
             ]
         ],
         on_select=handle_user_filter_change,
-        expand=True,
     )
-    status_filter = ft.Dropdown(
+    status_filter = _styled_dropdown(
         label="Status",
         value="all",
-        bgcolor=FIELD_BEIGE,
-        color=INK_BLACK,
-        text_style=ft.TextStyle(color=INK_BLACK),
         options=[
             ft.dropdown.Option(
-                value,
-                label,
-                style=ft.ButtonStyle(color=INK_BLACK),
+                value, label, style=ft.ButtonStyle(color=INK_BLACK)
             )
             for value, label in [
                 ("all", "All statuses"),
@@ -345,11 +410,15 @@ def build_users_view(app_state: dict, navigate):
             ]
         ],
         on_select=handle_user_filter_change,
-        expand=True,
     )
     user_count_text = ft.Text("", size=12, color=MUTED_BLACK)
-    user_list_col = ft.Column(spacing=8, tight=True)
-    user_detail_col = ft.Column(spacing=10, tight=True)
+    # Fixed height + own scroll so a long list doesn't push the details panel away.
+    user_list_col = ft.Column(spacing=8, scroll=ft.ScrollMode.AUTO, height=520)
+    user_detail_col = ft.Column(
+        spacing=12,
+        tight=True,
+        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+    )
     action_password_input = _styled_field(
         label="Your password to confirm changes",
         hint_text="Required for administrative actions",
@@ -434,46 +503,60 @@ def build_users_view(app_state: dict, navigate):
             display_name = user.get("display_name") or username
             roles_text = ", ".join(user.get("roles") or []) or "No roles"
             is_active = bool(user.get("is_active"))
+            is_sel = user_id == selected_id
+
             user_list_col.controls.append(
                 ft.Container(
-                    content=ft.Column(
+                    content=ft.Row(
                         [
-                            ft.Row(
+                            ft.Icon(
+                                ft.Icons.CHECK_CIRCLE
+                                if is_sel
+                                else ft.Icons.RADIO_BUTTON_UNCHECKED,
+                                size=18,
+                                color=CARD_WHITE if is_sel else SUBTLE_BORDER,
+                            ),
+                            ft.Column(
                                 [
                                     ft.Text(
                                         display_name,
-                                        size=14,
+                                        size=13,
                                         weight=ft.FontWeight.BOLD,
-                                        color=INK_BLACK,
-                                        expand=True,
+                                        color=CARD_WHITE if is_sel else INK_BLACK,
+                                        max_lines=1,
+                                        overflow=ft.TextOverflow.ELLIPSIS,
                                     ),
                                     ft.Text(
-                                        "Active" if is_active else "Inactive",
+                                        f"@{username} • {roles_text}",
                                         size=11,
-                                        weight=ft.FontWeight.BOLD,
-                                        color=OK_FG if is_active else ERROR_FG,
+                                        color=SELECTED_MUTED if is_sel else MUTED_BLACK,
+                                        max_lines=1,
+                                        overflow=ft.TextOverflow.ELLIPSIS,
+                                    ),
+                                    ft.Text(
+                                        user.get("email") or "No email",
+                                        size=11,
+                                        color=SELECTED_MUTED if is_sel else HINT_GREY,
+                                        max_lines=1,
+                                        overflow=ft.TextOverflow.ELLIPSIS,
                                     ),
                                 ],
-                                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                                spacing=2,
+                                tight=True,
+                                expand=True,
                             ),
-                            ft.Text(f"@{username}", size=12, color=MUTED_BLACK),
-                            ft.Text(roles_text, size=11, color=MUTED_BLACK),
-                            ft.Text(
-                                user.get("email") or "No email",
-                                size=11,
-                                color=MUTED_BLACK,
-                            ),
+                            _active_pill(is_active),
                         ],
-                        spacing=4,
-                        tight=True,
+                        spacing=12,
+                        vertical_alignment=ft.CrossAxisAlignment.CENTER,
                     ),
-                    bgcolor=SELECTED_MUTED if user_id == selected_id else CARD_WHITE,
-                    padding=12,
-                    border_radius=12,
+                    bgcolor=INK_BLACK if is_sel else FIELD_BEIGE,
+                    padding=ft.Padding.symmetric(horizontal=14, vertical=12),
+                    border_radius=14,
                     border=ft.Border.all(
-                        1.5 if user_id == selected_id else 1,
-                        INK_BLACK if user_id == selected_id else SUBTLE_BORDER,
+                        1.5, INK_BLACK if is_sel else SUBTLE_BORDER
                     ),
+                    ink=True,
                     on_click=lambda e, selected_user_id=user_id: select_user(
                         selected_user_id
                     ),
@@ -669,7 +752,11 @@ def build_users_view(app_state: dict, navigate):
         role_choice_checkboxes.clear()
         if not selected:
             user_detail_col.controls = [
-                ft.Text("Select a user to view account details.", size=13, color=MUTED_BLACK)
+                ft.Text(
+                    "Select a user to view account details.",
+                    size=13,
+                    color=MUTED_BLACK,
+                )
             ]
             return
 
@@ -680,15 +767,37 @@ def build_users_view(app_state: dict, navigate):
         email_value = user_state["revealed_email"]
         if email_value is None:
             email_value = selected.get("email") or "No email"
+        is_active = bool(selected.get("is_active"))
 
-        details = [
-            ft.Text(
-                selected.get("display_name") or selected.get("username") or "User",
-                size=20,
-                weight=ft.FontWeight.BOLD,
-                color=INK_BLACK,
+        details: list[ft.Control] = [
+            ft.Row(
+                [
+                    ft.Column(
+                        [
+                            ft.Text("Selected account", size=12, color=MUTED_BLACK),
+                            ft.Text(
+                                selected.get("display_name")
+                                or selected.get("username")
+                                or "User",
+                                size=18,
+                                weight=ft.FontWeight.BOLD,
+                                color=INK_BLACK,
+                            ),
+                            ft.Text(
+                                f"@{selected.get('username', '')}",
+                                size=12,
+                                color=MUTED_BLACK,
+                            ),
+                        ],
+                        spacing=3,
+                        tight=True,
+                        expand=True,
+                    ),
+                    _active_pill(is_active),
+                ],
+                vertical_alignment=ft.CrossAxisAlignment.START,
             ),
-            ft.Text(f"Username: {selected.get('username', '')}", size=12, color=MUTED_BLACK),
+            ft.Divider(height=1, color=SUBTLE_BORDER),
             ft.Text(f"Email: {email_value}", size=12, color=MUTED_BLACK),
             ft.Text(
                 f"Roles: {', '.join(roles) or 'No roles'}",
@@ -696,20 +805,38 @@ def build_users_view(app_state: dict, navigate):
                 color=MUTED_BLACK,
             ),
             ft.Text(
-                f"Status: {'Active' if selected.get('is_active') else 'Inactive'}"
-                f" • Created: {selected.get('created_at') or 'Unknown'}"
+                f"Created: {selected.get('created_at') or 'Unknown'}"
                 f" • Last login: {selected.get('last_login_at') or 'Never'}",
                 size=11,
                 color=MUTED_BLACK,
             ),
-            ft.Text(
-                "Password change required at next sign-in"
-                if selected.get("must_change_password")
-                else "Password change not required",
-                size=11,
-                color=WARN_FG if selected.get("must_change_password") else MUTED_BLACK,
-            ),
         ]
+
+        if selected.get("must_change_password"):
+            details.append(
+                ft.Container(
+                    content=ft.Row(
+                        [
+                            ft.Icon(
+                                ft.Icons.WARNING_AMBER_ROUNDED,
+                                color=WARN_FG,
+                                size=18,
+                            ),
+                            ft.Text(
+                                "Password change required at next sign-in.",
+                                size=12,
+                                color=WARN_FG,
+                                expand=True,
+                            ),
+                        ],
+                        spacing=10,
+                        vertical_alignment=ft.CrossAxisAlignment.START,
+                    ),
+                    bgcolor=WARN_BG,
+                    padding=ft.Padding.symmetric(horizontal=14, vertical=10),
+                    border_radius=12,
+                )
+            )
 
         if (
             can_reveal_email
@@ -717,28 +844,59 @@ def build_users_view(app_state: dict, navigate):
             and user_state["revealed_email"] is None
         ):
             details.append(
-                ft.TextButton(
-                    "Reveal email",
-                    icon=ft.Icons.VISIBILITY_OUTLINED,
-                    on_click=handle_reveal_email,
+                ft.Row(
+                    [
+                        ft.OutlinedButton(
+                            "Reveal email",
+                            icon=ft.Icons.VISIBILITY_OUTLINED,
+                            style=_outline_style(),
+                            on_click=handle_reveal_email,
+                        )
+                    ]
                 )
             )
 
-        action_controls = []
+        requires_confirmation = (
+            can_update_user
+            or can_assign_roles
+            or can_deactivate_user
+            or can_reactivate_user
+            or can_reset_password
+        )
+        if requires_confirmation:
+            action_password_input.value = ""
+            details.extend(
+                [
+                    ft.Divider(height=1, color=SUBTLE_BORDER),
+                    _section_title("Confirm it's you"),
+                    action_password_input,
+                ]
+            )
+
         if can_update_user:
             profile_display_name_input.value = selected.get("display_name") or ""
             profile_email_input.value = ""
-            action_controls.extend(
+            details.extend(
                 [
+                    ft.Divider(height=1, color=SUBTLE_BORDER),
                     _section_title("Edit profile"),
                     profile_display_name_input,
                     profile_email_input,
-                    ft.Button("Save profile", on_click=handle_update_profile),
+                    ft.Row(
+                        [
+                            ft.Button(
+                                "Save profile",
+                                icon=ft.Icons.SAVE_OUTLINED,
+                                height=44,
+                                style=_filled_style(INK_BLACK, HOVER_INK),
+                                on_click=handle_update_profile,
+                            )
+                        ]
+                    ),
                 ]
             )
 
         if can_assign_roles:
-            role_choice_checkboxes.clear()
             role_check_controls = []
             for role in roles_to_show:
                 role_id = str(role.get("id", ""))
@@ -756,118 +914,148 @@ def build_users_view(app_state: dict, navigate):
                 )
                 role_choice_checkboxes[role_id] = checkbox
                 role_check_controls.append(checkbox)
-            action_controls.extend(
+            details.extend(
                 [
+                    ft.Divider(height=1, color=SUBTLE_BORDER),
                     _section_title("Roles"),
                     ft.Column(role_check_controls, spacing=2, tight=True)
                     if role_check_controls
                     else ft.Text("No roles available.", size=12, color=MUTED_BLACK),
-                    ft.Button(
-                        "Save roles",
-                        on_click=handle_update_roles,
-                        disabled=is_self or not role_check_controls,
+                    ft.Row(
+                        [
+                            ft.Button(
+                                "Save roles",
+                                icon=ft.Icons.SAVE_OUTLINED,
+                                height=44,
+                                style=_filled_style(INK_BLACK, HOVER_INK),
+                                on_click=handle_update_roles,
+                                disabled=is_self or not role_check_controls,
+                            )
+                        ]
                     ),
                 ]
             )
 
-        if can_deactivate_user or can_reactivate_user or can_reset_password:
-            if (selected.get("is_active") and can_deactivate_user) or (
-                not selected.get("is_active") and can_reactivate_user
-            ):
-                action_controls.append(
-                    ft.Button(
-                        "Deactivate account"
-                        if selected.get("is_active")
-                        else "Reactivate account",
-                        on_click=handle_toggle_active,
-                        disabled=is_self,
-                    )
-                )
-            if can_reset_password:
-                action_controls.extend(
+        can_toggle = (is_active and can_deactivate_user) or (
+            not is_active and can_reactivate_user
+        )
+        if can_toggle or can_reset_password:
+            details.append(ft.Divider(height=1, color=SUBTLE_BORDER))
+            details.append(_section_title("Account actions"))
+        if can_toggle:
+            details.append(
+                ft.Row(
                     [
-                        _section_title("Reset password"),
-                        reset_password_input,
-                        ft.Button(
-                            "Reset password",
-                            on_click=handle_reset_password,
+                        ft.OutlinedButton(
+                            "Deactivate account" if is_active else "Reactivate account",
+                            icon=ft.Icons.BLOCK
+                            if is_active
+                            else ft.Icons.CHECK_CIRCLE_OUTLINE,
+                            height=44,
+                            style=_outline_style(),
+                            on_click=handle_toggle_active,
                             disabled=is_self,
-                        ),
-                        ft.Text(
-                            "The user will be required to change this password at next sign-in.",
-                            size=11,
-                            color=MUTED_BLACK,
-                        ),
+                        )
                     ]
                 )
+            )
+        if can_reset_password:
+            details.extend(
+                [
+                    reset_password_input,
+                    ft.Row(
+                        [
+                            ft.Button(
+                                "Reset password",
+                                icon=ft.Icons.LOCK_RESET,
+                                height=44,
+                                style=_filled_style(INK_BLACK, HOVER_INK),
+                                on_click=handle_reset_password,
+                                disabled=is_self,
+                            )
+                        ]
+                    ),
+                    ft.Text(
+                        "The user will be required to change this password at next sign-in.",
+                        size=11,
+                        color=MUTED_BLACK,
+                    ),
+                ]
+            )
 
-        requires_confirmation = (
-            can_update_user
-            or can_assign_roles
-            or can_deactivate_user
-            or can_reactivate_user
-            or can_reset_password
-        )
-        if requires_confirmation:
-            action_password_input.value = ""
-            details.append(action_password_input)
-        details.extend(action_controls)
         user_detail_col.controls = details
 
     def handle_refresh_users(e):
         refresh_user_list()
         _refresh()
 
-    manage_panel = ft.Column(
-        [
-            ft.Row(
-                [
-                    user_search,
-                    ft.Button(
-                        "Refresh",
-                        icon=ft.Icons.REFRESH,
-                        on_click=handle_refresh_users,
-                    ),
-                ],
-                spacing=8,
-                wrap=True,
-            ),
-            ft.ResponsiveRow(
-                [
-                    ft.Column([role_filter], col={"xs": 12, "sm": 4}),
-                    ft.Column([status_filter], col={"xs": 12, "sm": 4}),
-                    ft.Column([sort_filter], col={"xs": 12, "sm": 4}),
-                ],
-                run_spacing=8,
-            ),
-            user_count_text,
-            ft.ResponsiveRow(
-                [
-                    ft.Column(
-                        [user_list_col],
-                        col={"xs": 12, "lg": 5},
-                    ),
-                    ft.Column(
-                        [user_detail_col],
-                        col={"xs": 12, "lg": 7},
-                    ),
-                ],
-                run_spacing=12,
-            ),
-        ],
-        spacing=10,
-        scroll=ft.ScrollMode.AUTO,
-        expand=True,
+    refresh_btn = ft.TextButton(
+        "Refresh",
+        icon=ft.Icons.REFRESH,
+        style=ft.ButtonStyle(color=INK_BLACK),
+        on_click=handle_refresh_users,
     )
+
+    # --------------------------------------------------------------- manage tab
+    # Filters: stacked on phones, 3-across on tablets, stacked again inside the
+    # narrow left column on desktop (same trick as the audit page's stat cards).
+    filter_col = {"xs": 12, "sm": 4, "lg": 12}
+    accounts_panel = _panel(
+        ft.Column(
+            [
+                ft.Row(
+                    [
+                        ft.Column(
+                            [_section_title("Accounts"), user_count_text],
+                            spacing=2,
+                            tight=True,
+                        ),
+                        refresh_btn,
+                    ],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+                user_search,
+                ft.ResponsiveRow(
+                    [
+                        ft.Container(role_filter, col=filter_col),
+                        ft.Container(status_filter, col=filter_col),
+                        ft.Container(sort_filter, col=filter_col),
+                    ],
+                    run_spacing=8,
+                ),
+                ft.Divider(height=1, color=SUBTLE_BORDER),
+                user_list_col,
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            spacing=12,
+            tight=True,
+        )
+    )
+    details_panel = _panel(user_detail_col)
+
+    manage_content = ft.ResponsiveRow(
+        [
+            ft.Container(accounts_panel, col={"xs": 12, "lg": 5}),
+            ft.Container(details_panel, col={"xs": 12, "lg": 7}),
+        ],
+        vertical_alignment=ft.CrossAxisAlignment.START,
+        run_spacing=18,
+        visible=False,
+    )
+
     if can_read_users:
         refresh_user_list()
+        render_user_details()
     else:
         user_list_col.controls = [
             ft.Text("Your account cannot view users.", size=12, color=MUTED_BLACK)
         ]
 
-    # ------------------------------------------------------------------ button
-    create_label = ft.Text("Create account", size=14, weight=ft.FontWeight.BOLD, color=CARD_WHITE)
+    # --------------------------------------------------------------- create tab
+    create_label = ft.Text(
+        "Create account", size=14, weight=ft.FontWeight.BOLD, color=CARD_WHITE
+    )
     create_icon = ft.Icon(ft.Icons.PERSON_ADD_ALT_1, size=18, color=CARD_WHITE)
     create_spinner = ft.ProgressRing(
         width=16, height=16, stroke_width=2, color=CARD_WHITE, visible=False
@@ -959,17 +1147,111 @@ def build_users_view(app_state: dict, navigate):
         ),
         height=48,
         disabled=not can_create_user,
-        style=ft.ButtonStyle(
-            bgcolor={
-                ft.ControlState.DEFAULT: INK_BLACK,
-                ft.ControlState.HOVERED: HOVER_INK,
-                ft.ControlState.DISABLED: DISABLED_INK,
-            },
-            color=CARD_WHITE,
-            elevation=0,
-            shape=ft.RoundedRectangleBorder(radius=12),
-        ),
+        style=_filled_style(INK_BLACK, HOVER_INK),
         on_click=handle_create_user,
+    )
+
+    create_form = _panel(
+        ft.Column(
+            [
+                ft.Text(
+                    "New account",
+                    size=18,
+                    weight=ft.FontWeight.BOLD,
+                    color=INK_BLACK,
+                ),
+                ft.Divider(height=1, color=SUBTLE_BORDER),
+                _section_title("Account details"),
+                role_dropdown,
+                username_input,
+                display_name_input,
+                email_input,
+                ft.Divider(height=1, color=SUBTLE_BORDER),
+                _section_title("Password"),
+                password_input,
+                rules_col,
+                ft.Divider(height=1, color=SUBTLE_BORDER),
+                _section_title("Confirm it's you"),
+                actor_password_input,
+                ft.Text("Required to create accounts.", size=11, color=MUTED_BLACK),
+                create_btn,
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            spacing=14,
+            tight=True,
+        )
+    )
+
+    create_content = ft.ResponsiveRow(
+        [
+            ft.Container(
+                create_form,
+                col={"xs": 12, "sm": 10, "md": 8, "lg": 7, "xl": 6},
+            )
+        ],
+        alignment=ft.MainAxisAlignment.CENTER,
+        visible=False,
+    )
+
+    # ------------------------------------------------------------- tab switcher
+    available_tabs: list[tuple[str, str, ft.Control]] = []
+    if can_read_users:
+        available_tabs.append(("manage", "Manage users", manage_content))
+    if can_create_user:
+        available_tabs.append(("create", "Create user", create_content))
+
+    tab_buttons: dict[str, ft.Button] = {}
+    active_tab = {"key": available_tabs[0][0] if available_tabs else None}
+
+    def apply_tab_state():
+        for key, _label, content in available_tabs:
+            is_active = key == active_tab["key"]
+            content.visible = is_active
+            tab_buttons[key].style = _tab_style(is_active)
+
+    def set_tab(key: str):
+        if active_tab["key"] == key:
+            return
+        active_tab["key"] = key
+        show_status("")
+        apply_tab_state()
+        _refresh()
+
+    for key, label, _content in available_tabs:
+        tab_buttons[key] = ft.Button(
+            label,
+            style=_tab_style(False),
+            height=40,
+            on_click=lambda e, k=key: set_tab(k),
+        )
+    apply_tab_state()
+
+    tab_switcher = ft.Row(
+        list(tab_buttons.values()),
+        spacing=8,
+        wrap=True,
+        run_spacing=8,
+        visible=len(available_tabs) > 1,
+    )
+
+    no_access_box = ft.Container(
+        content=ft.Row(
+            [
+                ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, color=WARN_FG, size=18),
+                ft.Text(
+                    "Your account does not have permission to view or create users.",
+                    size=13,
+                    color=WARN_FG,
+                    expand=True,
+                ),
+            ],
+            spacing=10,
+            vertical_alignment=ft.CrossAxisAlignment.START,
+        ),
+        bgcolor=WARN_BG,
+        padding=ft.Padding.symmetric(horizontal=14, vertical=12),
+        border_radius=12,
+        visible=not available_tabs,
     )
 
     # ------------------------------------------------------------------ header
@@ -981,10 +1263,10 @@ def build_users_view(app_state: dict, navigate):
             weight=ft.FontWeight.BOLD,
             color=CARD_WHITE,
         ),
-        width=34,
-        height=34,
+        width=36,
+        height=36,
         bgcolor=INK_BLACK,
-        border_radius=17,
+        border_radius=18,
         alignment=ft.Alignment.CENTER,
     )
     user_block = ft.Row(
@@ -1002,8 +1284,8 @@ def build_users_view(app_state: dict, navigate):
                         bottom=0,
                     ),
                 ],
-                width=34,
-                height=34,
+                width=36,
+                height=36,
             ),
             ft.Column(
                 [
@@ -1028,31 +1310,15 @@ def build_users_view(app_state: dict, navigate):
     menu_btn = ft.OutlinedButton(
         "Menu",
         icon=ft.Icons.ARROW_BACK,
-        style=ft.ButtonStyle(
-            bgcolor={
-                ft.ControlState.DEFAULT: CARD_WHITE,
-                ft.ControlState.HOVERED: FIELD_BEIGE,
-            },
-            color=INK_BLACK,
-            icon_color=INK_BLACK,
-            side=ft.BorderSide(1.5, INK_BLACK),
-            shape=ft.RoundedRectangleBorder(radius=12),
-        ),
+        style=_outline_style(),
         on_click=lambda e: navigate("menu"),
-    )
-    top_bar = ft.Row(
-        [menu_btn, user_block],
-        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-        vertical_alignment=ft.CrossAxisAlignment.CENTER,
-        wrap=True,
-        run_spacing=8,
     )
 
     title_block = ft.Column(
         [
             ft.Text(
                 "User administration",
-                size=28,
+                size=30,
                 weight=ft.FontWeight.BOLD,
                 color=INK_BLACK,
             ),
@@ -1066,33 +1332,43 @@ def build_users_view(app_state: dict, navigate):
         tight=True,
     )
 
-    # ---------------------------------------------------------------- sections
-    form_column = ft.Column(
+    # Side-by-side on tablet/desktop (md+), stacked cleanly on phones (xs/sm)
+    header_section = ft.ResponsiveRow(
         [
-            ft.Divider(height=1, color=SUBTLE_BORDER),
-            _section_title("Account details"),
-            role_dropdown,
-            username_input,
-            display_name_input,
-            email_input,
-            ft.Divider(height=1, color=SUBTLE_BORDER),
-            _section_title("Password"),
-            password_input,
-            rules_col,
-            ft.Divider(height=1, color=SUBTLE_BORDER),
-            _section_title("Confirm it's you"),
-            actor_password_input,
-            ft.Text("Required to create accounts.", size=11, color=MUTED_BLACK),
-            create_btn,
+            ft.Container(content=title_block, col={"xs": 12, "md": 7}),
+            ft.Container(
+                content=ft.Row(
+                    [user_block, menu_btn],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                    spacing=12,
+                ),
+                col={"xs": 12, "md": 5},
+            ),
         ],
+        vertical_alignment=ft.CrossAxisAlignment.CENTER,
+        run_spacing=12,
+    )
+
+    # ------------------------------------------------------------------ layout
+    content_col = ft.Column(
+        [
+            header_section,
+            ft.Divider(height=1, color=SUBTLE_BORDER),
+            tab_switcher,
+            status_box,
+            no_access_box,
+            manage_content,
+            create_content,
+        ],
+        spacing=18,
         horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-        spacing=14,
         tight=True,
     )
 
     card = ft.Container(
-        content=form_column,
-        padding=ft.Padding.symmetric(horizontal=28, vertical=28),
+        content=content_col,
+        padding=ft.Padding.symmetric(horizontal=24, vertical=24),
         bgcolor=CARD_WHITE,
         border_radius=24,
         border=ft.Border.all(2, INK_BLACK),
@@ -1104,77 +1380,48 @@ def build_users_view(app_state: dict, navigate):
         ),
     )
 
-    tab_headers = []
-    tab_views = []
-    if can_read_users:
-        tab_headers.append(ft.Tab(label="Manage users"))
-        tab_views.append(
-            ft.Container(
-                content=manage_panel,
-                padding=ft.Padding.symmetric(vertical=16),
-                expand=True,
-            )
-        )
-    if can_create_user:
-        tab_headers.append(ft.Tab(label="Create user"))
-        tab_views.append(
-            ft.Container(
-                content=ft.ResponsiveRow(
-                    [
-                        ft.Container(
-                            content=card,
-                            col={"xs": 12, "sm": 10, "md": 8, "lg": 7, "xl": 6},
-                        )
-                    ],
-                    alignment=ft.MainAxisAlignment.CENTER,
-                ),
-                padding=ft.Padding.symmetric(vertical=16),
-                expand=True,
-            )
-        )
-
-    if len(tab_headers) > 1:
-        page_content = ft.Tabs(
-            length=len(tab_headers),
-            expand=True,
-            content=ft.Column(
-                [
-                    ft.TabBar(
-                        tabs=tab_headers,
-                        label_color=INK_BLACK,
-                        unselected_label_color=MUTED_BLACK,
-                        indicator_color=INK_BLACK,
-                    ),
-                    ft.TabBarView(controls=tab_views, expand=True),
-                ],
-                expand=True,
-            ),
-        )
-    elif tab_views:
-        page_content = tab_views[0]
-    else:
-        page_content = ft.Container(
-            content=ft.Text(
-                "Your account does not have permission to view or create users.",
-                size=13,
-                color=WARN_FG,
-            ),
-            bgcolor=WARN_BG,
-            padding=16,
-            border_radius=12,
-        )
-
+    # Scales across phones (xs=12), tablets (sm/md=11), and desktop/widescreen (lg/xl=10, xxl=9)
     shell = ft.Column(
-        [top_bar, title_block, status_box, page_content],
-        spacing=14,
-        expand=True,
+        [
+            ft.ResponsiveRow(
+                [
+                    ft.Container(
+                        content=card,
+                        col={"xs": 12, "sm": 11, "md": 11, "lg": 10, "xl": 10, "xxl": 9},
+                    )
+                ],
+                alignment=ft.MainAxisAlignment.CENTER,
+            )
+        ],
         scroll=ft.ScrollMode.AUTO,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        expand=True,
     )
 
     root_container = ft.Container(
         content=shell,
         bgcolor=BG_BEIGE,
         expand=True,
-        padding=20,
+        padding=16,
     )
+
+    # Force the beige/black palette onto Flutter's default Material colors
+    # (dropdown popups, checkboxes, hover/focus tints, ripples) so nothing
+    # falls back to the default purple/blue theme.
+    try:
+        root_container.theme = ft.Theme(
+            color_scheme=ft.ColorScheme(
+                primary=INK_BLACK,
+                on_primary=CARD_WHITE,
+                secondary=INK_BLACK,
+                on_secondary=CARD_WHITE,
+                surface=CARD_WHITE,
+                on_surface=INK_BLACK,
+                outline=SUBTLE_BORDER,
+            )
+        )
+        root_container.theme_mode = ft.ThemeMode.LIGHT
+    except (TypeError, AttributeError):
+        pass
+
     return root_container
