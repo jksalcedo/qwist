@@ -57,9 +57,7 @@ def main(page: ft.Page):
                         expand=True,
                     ),
                 ),
-                users_view.build_users_view(
-                    {"token": "test-token"}, lambda route: None
-                ),
+                users_view.build_users_view({}, lambda route: None),
             ],
             expand=True,
         )
