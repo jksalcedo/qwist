@@ -9,6 +9,7 @@ environment per test.
 from __future__ import annotations
 
 import os
+import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -82,7 +83,55 @@ def db_path() -> Path:
     raw = os.environ.get("PATHRUNNER_DB") or os.environ.get("DB_PATH")
     if raw:
         return Path(raw).expanduser().resolve()
+    flet_data = os.environ.get("FLET_APP_STORAGE_DATA")
+    if flet_data:
+        return (Path(flet_data) / "pathrunner.db").expanduser().resolve()
     return DEFAULT_DB_PATH
+
+
+def _ensure_local_secrets(secrets_dir: Path) -> None:
+    """Generate and persist device-local secrets when env vars are unset.
+
+    Packaged desktop/mobile builds (Android APK, Windows) cannot rely on
+    developers setting environment variables before launch.
+    """
+
+    keys = ("JWT_SECRET", "AUDIT_KEY", "FERNET_KEY")
+    if all(os.environ.get(k) for k in keys):
+        return
+
+    secrets_file = secrets_dir / ".qwist_secrets.env"
+    stored: dict[str, str] = {}
+    if secrets_file.is_file():
+        try:
+            for raw in secrets_file.read_text(encoding="utf-8").splitlines():
+                line = raw.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    stored[k.strip()] = v.strip()
+        except OSError:
+            pass
+
+    changed = False
+    for key in ("JWT_SECRET", "AUDIT_KEY"):
+        if not os.environ.get(key) and not stored.get(key):
+            stored[key] = secrets.token_urlsafe(32)
+            changed = True
+    if not os.environ.get("FERNET_KEY") and not stored.get("FERNET_KEY"):
+        stored["FERNET_KEY"] = Fernet.generate_key().decode("ascii")
+        changed = True
+
+    if changed:
+        try:
+            secrets_dir.mkdir(parents=True, exist_ok=True)
+            content = "\n".join(f"{k}={v}" for k, v in stored.items()) + "\n"
+            secrets_file.write_text(content, encoding="utf-8")
+        except OSError:
+            pass
+
+    for key in keys:
+        if key in stored:
+            os.environ.setdefault(key, stored[key])
 
 
 @dataclass(frozen=True)
@@ -101,6 +150,8 @@ class Settings:
 
 def get_settings() -> Settings:
     _load_dotenv()
+    target_db = db_path()
+    _ensure_local_secrets(target_db.parent)
 
     jwt_secret = _required("JWT_SECRET", 32).encode("utf-8")
     audit_key = _required("AUDIT_KEY", 32).encode("utf-8")
