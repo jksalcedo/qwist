@@ -117,10 +117,16 @@ python -m app.cli seed --force
 
 ## Tests and security checks
 
+Install the development tools before running tests and scans:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
 ```bash
 python -m pytest -v
 python -m bandit -r . -x ./.venv -f txt -o security/bandit_report.txt
-python -m pip_audit -r requirements.txt -f text -o security/pip_audit.txt
+python -m pip_audit -r requirements-dev.txt -o security/pip_audit.txt
 python -m app.cli verify-chain
 ```
 
