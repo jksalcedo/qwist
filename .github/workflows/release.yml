@@ -90,7 +90,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test dependencies
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements-dev.txt
       - name: Run tests
         env:
           JWT_SECRET: "ci-dummy-jwt-secret-key-at-least-32-chars"
@@ -100,7 +100,7 @@ jobs:
       - name: Run Bandit
         run: python -m bandit -r . -x ./.venv -q
       - name: Run pip-audit
-        run: python -m pip_audit -r requirements.txt
+        run: python -m pip_audit -r requirements-dev.txt
 
   android:
     needs: [prepare, test]
@@ -137,12 +137,6 @@ jobs:
           fi
           set +o pipefail
           yes 2>/dev/null | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null
-      - name: Strip desktop/CLI extras for Android packaging
-        shell: bash
-        run: |
-          if [[ -f requirements.txt ]]; then
-            sed -i -E 's/^([[:space:]]*flet)\[[^]]+\]/\1/' requirements.txt
-          fi
       - name: Build Android APK
         run: >-
           flet build apk
