@@ -33,16 +33,19 @@ PROTECTED_ROUTES = {
 
 def _prepare_database() -> None:
     target_db = config.db_path()
-    if hasattr(db, "init_db"):
-        db.init_db(target_db)
-    for seed_name in ("seed_defaults", "seed"):
-        seed_fn = getattr(db, seed_name, None)
-        if callable(seed_fn):
-            try:
-                seed_fn(target_db)
-            except TypeError:
-                with db.open_db(target_db) as conn:
-                    seed_fn(conn)
+    db.init_db(target_db)
+
+    # Packaged builds start with an empty database, so seed the fictional demo
+    # accounts here. ``seed_demo`` is idempotent and skips databases that
+    # already contain users.
+    try:
+        from data.seed_demo import seed_demo
+    except ImportError:
+        # Seeding is optional; the login screen can still serve accounts that
+        # were created through the admin UI.
+        return
+    with db.open_db(target_db) as conn:
+        seed_demo(conn)
 
 
 def main(page: ft.Page):

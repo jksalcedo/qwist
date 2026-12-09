@@ -122,6 +122,37 @@ class TestFrontend(unittest.TestCase):
             "currentUserId": session["user_id"],
         }
 
+    def test_prepare_database_seeds_demo_accounts_on_empty_install(self):
+        """Packaged builds must seed demo users into a brand-new database."""
+        fresh_db = Path(self.tmp_dir.name) / "fresh_install.db"
+        with patch.dict(
+            os.environ,
+            {"PATHRUNNER_DB": str(fresh_db), "BCRYPT_ROUNDS": "10"},
+        ):
+            app_main._prepare_database()
+
+        from data.seed_demo import DEMO_PASSWORD
+
+        with db.open_db(fresh_db) as conn:
+            usernames = {
+                row["username"]
+                for row in conn.execute("SELECT username FROM users").fetchall()
+            }
+            self.assertEqual(
+                usernames,
+                {
+                    "admin.lira",
+                    "teacher.ana",
+                    "teacher.ben",
+                    "student.cy",
+                    "auditor.dana",
+                },
+            )
+            session = auth.login(
+                conn, "admin.lira", DEMO_PASSWORD["Admin"]
+            )
+            self.assertIn("Admin", session["roles"])
+
     def test_app_starts_with_the_current_login_screen(self):
         """Verify app startup loads the current username/password form."""
         controls = []
