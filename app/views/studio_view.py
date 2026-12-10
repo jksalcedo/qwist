@@ -2,6 +2,7 @@ import flet as ft
 from app import db
 from app.errors import AppError
 from app.services import auth, courses, questions
+from app.utils.layout import safe_area
 
 MAX_QUESTIONS_PER_FOLDER = 30
 LETTERS = ["A", "B", "C", "D"]
@@ -984,7 +985,7 @@ def build_studio_view(app_state: dict, navigate):
     )
 
     root_container = ft.Container(
-        content=shell,
+        content=safe_area(shell),
         bgcolor=BG_BEIGE,
         expand=True,
         padding=16,

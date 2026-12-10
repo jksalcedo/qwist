@@ -3,6 +3,7 @@ import flet as ft
 from app import config, db
 from app.errors import AppError
 from app.services import auth
+from app.utils.layout import safe_area
 from app.validation import clean_username, parse_utc, utc_now
 
 # Palette (same beige + black identity, plus one error color)
@@ -471,7 +472,7 @@ def build_login_view(app_state: dict, navigate):
     )
 
     return ft.Container(
-        content=shell,
+        content=safe_area(shell),
         bgcolor=BG_BEIGE,
         expand=True,
         padding=24,

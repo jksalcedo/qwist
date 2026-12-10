@@ -2,6 +2,7 @@ import flet as ft
 from app import db
 from app.errors import AppError
 from app.services import auth, courses, questions
+from app.utils.layout import safe_area
 
 MIN_TUNNELS = 2
 MAX_TUNNELS = 4
@@ -533,10 +534,15 @@ def build_rbac_view(app_state: dict, navigate):
     )
 
     root_container = ft.Container(
-        content=ft.Container(content=page_col, width=780),
+        content=safe_area(
+            ft.Container(
+                content=ft.Container(content=page_col, width=780),
+                alignment=ft.Alignment.TOP_CENTER,
+                expand=True,
+            )
+        ),
         bgcolor="#f4f4f6",
         expand=True,
         padding=20,
-        alignment=ft.Alignment.TOP_CENTER,
     )
     return root_container

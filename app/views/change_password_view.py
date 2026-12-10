@@ -2,6 +2,7 @@ import flet as ft
 
 from app import api
 from app.errors import AppError
+from app.utils.layout import safe_area
 
 
 BG_BEIGE = "#efe7da"
@@ -210,22 +211,24 @@ def build_change_password_view(app_state: dict, navigate):
         border=ft.Border.all(2, INK_BLACK),
     )
     root_container = ft.Container(
-        content=ft.Column(
-            [
-                ft.ResponsiveRow(
-                    [
-                        ft.Container(
-                            content=card,
-                            col={"xs": 12, "sm": 10, "md": 8, "lg": 6, "xl": 5},
-                        )
-                    ],
-                    alignment=ft.MainAxisAlignment.CENTER,
-                )
-            ],
-            alignment=ft.MainAxisAlignment.CENTER,
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            expand=True,
-            scroll=ft.ScrollMode.AUTO,
+        content=safe_area(
+            ft.Column(
+                [
+                    ft.ResponsiveRow(
+                        [
+                            ft.Container(
+                                content=card,
+                                col={"xs": 12, "sm": 10, "md": 8, "lg": 6, "xl": 5},
+                            )
+                        ],
+                        alignment=ft.MainAxisAlignment.CENTER,
+                    )
+                ],
+                alignment=ft.MainAxisAlignment.CENTER,
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                expand=True,
+                scroll=ft.ScrollMode.AUTO,
+            )
         ),
         bgcolor=BG_BEIGE,
         expand=True,

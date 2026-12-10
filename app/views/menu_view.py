@@ -3,6 +3,7 @@ from app import db
 from app.errors import AppError
 from app.services import audit as audit_service
 from app.services import auth, courses
+from app.utils.layout import safe_area
 
 # Palette (shared with the login view)
 BG_BEIGE = "#efe7da"
@@ -650,8 +651,10 @@ def build_menu_view(app_state: dict, navigate):
         expand=True,
     )
 
+    # Keep the beige background full-bleed, but inset the card away from the
+    # system status bar / notch so it no longer renders underneath them.
     return ft.Container(
-        content=shell,
+        content=safe_area(shell),
         bgcolor=BG_BEIGE,
         expand=True,
         padding=16,
