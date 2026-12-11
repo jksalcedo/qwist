@@ -25,12 +25,14 @@ from app.services import auth
 from app.validation import utc_now
 from app.views import (
     audit_view,
+    change_password_view,
     game_view,
     login_view,
     menu_view,
     rbac_view,
     studio_view,
     teacher_view,
+    users_view,
 )
 
 
@@ -120,6 +122,37 @@ class TestFrontend(unittest.TestCase):
             "currentUserId": session["user_id"],
         }
 
+    def test_prepare_database_seeds_demo_accounts_on_empty_install(self):
+        """Packaged builds must seed demo users into a brand-new database."""
+        fresh_db = Path(self.tmp_dir.name) / "fresh_install.db"
+        with patch.dict(
+            os.environ,
+            {"PATHRUNNER_DB": str(fresh_db), "BCRYPT_ROUNDS": "10"},
+        ):
+            app_main._prepare_database()
+
+        from data.seed_demo import DEMO_PASSWORD
+
+        with db.open_db(fresh_db) as conn:
+            usernames = {
+                row["username"]
+                for row in conn.execute("SELECT username FROM users").fetchall()
+            }
+            self.assertEqual(
+                usernames,
+                {
+                    "admin.lira",
+                    "teacher.ana",
+                    "teacher.ben",
+                    "student.cy",
+                    "auditor.dana",
+                },
+            )
+            session = auth.login(
+                conn, "admin.lira", DEMO_PASSWORD["Admin"]
+            )
+            self.assertIn("Admin", session["roles"])
+
     def test_app_starts_with_the_current_login_screen(self):
         """Verify app startup loads the current username/password form."""
         controls = []
@@ -132,7 +165,7 @@ class TestFrontend(unittest.TestCase):
         app_main.main(page)
         self.addCleanup(page.on_disconnect, None)
 
-        self.assertIn("PathRunner LMS", page.title)
+        self.assertEqual(page.title, "Qwist")
         page.add.assert_called_once()
         self.assertEqual(len(controls), 1)
         root_slot = controls[0]
@@ -204,8 +237,343 @@ class TestFrontend(unittest.TestCase):
         )
         game = game_view.build_game_view(page, app_state, navigate)
         self.assertIsInstance(game, ft.Stack)
-        page.run_task.assert_called_once()
-        self.assertTrue(callable(page.run_task.call_args.args[0]))
+        self.assertEqual(page.run_task.call_count, 2)
+        self.assertTrue(
+            all(callable(call.args[0]) for call in page.run_task.call_args_list)
+        )
+
+    def test_users_view_has_management_and_creation_tabs_for_admin(self):
+        app_state = self._authenticated_state("admin_users_ui", "Admin")
+        student_id = self._create_user("student_users_ui", "Student")
+        view = users_view.build_users_view(app_state, Mock())
+
+        self.assertEqual(
+            _find_control(
+                view,
+                ft.Column,
+                lambda control: control.scroll == ft.ScrollMode.AUTO,
+            ).scroll,
+            ft.ScrollMode.AUTO,
+        )
+        tab_buttons = [
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Button)
+            and control.content in ("Manage users", "Create user")
+        ]
+        labels = [button.content for button in tab_buttons]
+        self.assertEqual(labels, ["Manage users", "Create user"])
+
+        def contains_text(control, text):
+            return any(
+                isinstance(child, ft.Text) and child.value == text
+                for child in _walk_controls(control)
+            )
+
+        manage_content = next(
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.ResponsiveRow)
+            and len(control.controls) == 2
+            and any(
+                isinstance(child, ft.TextField) and child.label == "Search users"
+                for child in _walk_controls(control)
+            )
+        )
+        create_content = next(
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.ResponsiveRow)
+            and not control.visible
+            and contains_text(control, "New account")
+        )
+        self.assertTrue(manage_content.visible)
+        self.assertFalse(create_content.visible)
+        tab_buttons[1].on_click(None)
+        self.assertFalse(manage_content.visible)
+        self.assertTrue(create_content.visible)
+        tab_buttons[0].on_click(None)
+
+        search = _find_control(
+            view, ft.TextField, lambda control: control.label == "Search users"
+        )
+        search.value = "student_users_ui"
+        search.on_change(None)
+        visible_text = [
+            control.value
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Text)
+        ]
+        self.assertTrue(any("@student_users_ui" in text for text in visible_text))
+        self.assertFalse(any("@admin_users_ui" in text for text in visible_text))
+
+        search.value = ""
+        search.on_change(None)
+        admin_row = next(
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Container)
+            and callable(control.on_click)
+            and any(
+                isinstance(child, ft.Text) and "@admin_users_ui" in child.value
+                for child in _walk_controls(control)
+            )
+        )
+        admin_row.on_click(None)
+        visible_text = [
+            control.value
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Text)
+        ]
+        self.assertIn("@admin_users_ui", visible_text)
+
+        reveal_email = _find_control(
+            view,
+            ft.OutlinedButton,
+            lambda control: control.content == "Reveal email",
+        )
+        reveal_email.on_click(None)
+        visible_text = [
+            control.value
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Text)
+        ]
+        self.assertIn("Email: admin_users_ui@example.test", visible_text)
+        self.assertIn("Create account", visible_text)
+
+        student_row = next(
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Container)
+            and callable(control.on_click)
+            and any(
+                isinstance(child, ft.Text) and "@student_users_ui" in child.value
+                for child in _walk_controls(control)
+            )
+        )
+        student_row.on_click(None)
+
+        profile_name = _find_control(
+            view,
+            ft.TextField,
+            lambda control: control.label == "Display name"
+            and control.value == "Student_Users_Ui",
+        )
+        profile_name.value = "Updated Student"
+        _find_control(
+            view,
+            ft.TextField,
+            lambda control: control.label == "Your password to confirm changes",
+        ).value = self.password
+        _find_control(
+            view,
+            ft.Button,
+            lambda control: control.content == "Save profile",
+        ).on_click(None)
+        row = self.conn.execute(
+            "SELECT display_name FROM users WHERE id = ?", (student_id,)
+        ).fetchone()
+        self.assertEqual(row["display_name"], "Updated Student")
+
+        teacher_role = next(
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Checkbox) and control.label == "Teacher"
+        )
+        teacher_role.value = True
+        student_role = next(
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Checkbox) and control.label == "Student"
+        )
+        student_role.value = False
+        _find_control(
+            view,
+            ft.TextField,
+            lambda control: control.label == "Your password to confirm changes",
+        ).value = self.password
+        _find_control(
+            view,
+            ft.Button,
+            lambda control: control.content == "Save roles",
+        ).on_click(None)
+        assigned_roles = self.conn.execute(
+            """
+            SELECT r.name FROM roles r
+            JOIN user_roles ur ON ur.role_id = r.id
+            WHERE ur.user_id = ?
+            """,
+            (student_id,),
+        ).fetchall()
+        self.assertEqual([role["name"] for role in assigned_roles], ["Teacher"])
+
+        _find_control(
+            view,
+            ft.TextField,
+            lambda control: control.label == "Your password to confirm changes",
+        ).value = self.password
+        _find_control(
+            view,
+            ft.OutlinedButton,
+            lambda control: control.content == "Deactivate account",
+        ).on_click(None)
+        row = self.conn.execute(
+            "SELECT is_active FROM users WHERE id = ?", (student_id,)
+        ).fetchone()
+        self.assertEqual(row["is_active"], 0)
+
+        _find_control(
+            view, ft.TextField, lambda control: control.label == "New password"
+        ).value = "ResetPassword!2026"
+        _find_control(
+            view,
+            ft.TextField,
+            lambda control: control.label == "Your password to confirm changes",
+        ).value = self.password
+        _find_control(
+            view,
+            ft.Button,
+            lambda control: control.content == "Reset password",
+        ).on_click(None)
+        row = self.conn.execute(
+            "SELECT must_change_password FROM users WHERE id = ?", (student_id,)
+        ).fetchone()
+        self.assertEqual(row["must_change_password"], 1)
+
+    def test_users_view_does_not_list_accounts_without_read_permission(self):
+        app_state = self._authenticated_state("student_no_users_ui", "Student")
+        with patch("app.views.users_view.api.list_users") as list_users:
+            view = users_view.build_users_view(app_state, Mock())
+
+        list_users.assert_not_called()
+        self.assertFalse(
+            any(isinstance(control, ft.Tabs) for control in _walk_controls(view))
+        )
+        self.assertIn(
+            "Your account does not have permission to view or create users.",
+            [
+                control.value
+                for control in _walk_controls(view)
+                if isinstance(control, ft.Text)
+            ],
+        )
+
+    def test_users_view_create_tab_still_creates_an_account(self):
+        app_state = self._authenticated_state("admin_create_ui", "Admin")
+        view = users_view.build_users_view(app_state, Mock())
+        values = {
+            "Username": "created_from_ui",
+            "Display name": "Created From UI",
+            "Email": "created@example.test",
+            "Password for the new account": "CreatePassword!2026",
+            "Your admin password": self.password,
+        }
+        for label, value in values.items():
+            _find_control(
+                view, ft.TextField, lambda control, label=label: control.label == label
+            ).value = value
+        role_dropdown = _find_control(
+            view, ft.Dropdown, lambda control: control.label == "Account role"
+        )
+        role_dropdown.value = role_dropdown.options[0].key
+
+        create_button = next(
+            control
+            for control in _walk_controls(view)
+            if isinstance(control, ft.Button)
+            and any(
+                isinstance(child, ft.Text) and child.value == "Create account"
+                for child in _walk_controls(control)
+            )
+        )
+        create_button.on_click(None)
+
+        row = self.conn.execute(
+            "SELECT username FROM users WHERE username = ?",
+            ("created_from_ui",),
+        ).fetchone()
+        self.assertIsNotNone(row)
+
+    def test_change_password_view_updates_password_and_session(self):
+        app_state = self._authenticated_state("password_change_ui", "Student")
+        self.conn.execute(
+            "UPDATE users SET must_change_password = 1 WHERE username = ?",
+            ("password_change_ui",),
+        )
+        self.conn.commit()
+        old_token = app_state["token"]
+        destinations = []
+        view = change_password_view.build_change_password_view(
+            app_state, destinations.append
+        )
+
+        _find_control(
+            view, ft.TextField, lambda control: control.label == "Current password"
+        ).value = self.password
+        _find_control(
+            view, ft.TextField, lambda control: control.label == "New password"
+        ).value = "Zebra!Orbit#47"
+        _find_control(
+            view,
+            ft.TextField,
+            lambda control: control.label == "Confirm new password",
+        ).value = "Zebra!Orbit#47"
+        _find_control(
+            view,
+            ft.Button,
+            lambda control: control.content == "Change password",
+        ).on_click(None)
+
+        row = self.conn.execute(
+            "SELECT must_change_password FROM users WHERE username = ?",
+            ("password_change_ui",),
+        ).fetchone()
+        self.assertEqual(row["must_change_password"], 0)
+        self.assertNotEqual(app_state["token"], old_token)
+        self.assertFalse(app_state["session"]["must_change_password"])
+        self.assertEqual(destinations, ["menu"])
+
+    def test_main_redirects_password_reset_sessions_to_change_password(self):
+        self._create_user("forced_change_ui", "Student")
+        self.conn.execute(
+            "UPDATE users SET must_change_password = 1 WHERE username = ?",
+            ("forced_change_ui",),
+        )
+        self.conn.commit()
+        token = auth.login(self.conn, "forced_change_ui", self.password)["token"]
+        captured = {}
+
+        def fake_login_view(app_state, navigate):
+            captured["app_state"] = app_state
+            captured["navigate"] = navigate
+            return ft.Container()
+
+        page = SimpleNamespace(
+            add=Mock(),
+            update=Mock(),
+            on_disconnect=None,
+        )
+        with (
+            patch.object(app_main, "_prepare_database"),
+            patch.object(app_main, "build_login_view", side_effect=fake_login_view),
+        ):
+            app_main.main(page)
+            captured["app_state"]["token"] = token
+            captured["navigate"]("menu")
+            self.assertTrue(
+                captured["app_state"]["session"].get("must_change_password")
+            )
+            root_slot = page.add.call_args.args[0]
+            self.assertIn(
+                "Your account must use a new password before you can continue.",
+                [
+                    control.value
+                    for control in _walk_controls(root_slot.content)
+                    if isinstance(control, ft.Text)
+                ],
+            )
+
+        self.addCleanup(page.on_disconnect, None)
 
     def test_studio_view_redirects_users_without_authoring_permission(self):
         """Ensure students are redirected while authorized teachers can open Studio."""
