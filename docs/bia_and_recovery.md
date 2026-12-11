@@ -30,25 +30,24 @@ python -m app.cli restore backups/pathrunner-backup.db
 
 ## Restore test evidence
 
-The restore test is required before submission. Record:
+The restore test is still required. Record:
 
-1. Live database row counts and SHA-256 hash.
-2. The backup command and JSON result.
+1. Live database row counts and a data hash.
+2. The backup command and its result.
 3. The audit-chain verification result.
 4. Restore to a separate test database or temporary destination.
-5. Restored row counts and SHA-256 hash.
-6. Whether counts and chain status match.
+5. Restored row counts and a data hash.
+6. Whether counts, data, and chain status match.
 
-Recommended commands:
+Recommended PowerShell commands:
 
 ```powershell
 Get-FileHash data\pathrunner.db -Algorithm SHA256
-python -m app.cli backup backups\restore-test.db
-python -m app.cli restore backups\restore-test.db --destination data\restored-test.db
+.\.venv\Scripts\python.exe -m app.cli backup backups\restore-test.db
+.\.venv\Scripts\python.exe -m app.cli restore backups\restore-test.db --destination data\restored-test.db
 Get-FileHash data\restored-test.db -Algorithm SHA256
-python -m app.cli verify-chain
+.\.venv\Scripts\python.exe -m app.cli verify-chain
 ```
 
-The final report must insert measured evidence. Until the restore test is
-executed and captured, this document is a draft recovery design rather than
-completed evidence.
+No measured restore result is recorded yet. Do not mark recovery testing
+complete until these results are captured.
