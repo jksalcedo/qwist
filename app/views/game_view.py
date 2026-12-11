@@ -6,6 +6,7 @@ import flet.canvas as cv
 from app import db
 from app.errors import AppError
 from app.services import auth, courses
+from app.utils.layout import safe_area
 
 LETTERS = ["A", "B", "C", "D", "E"]
 BASE_SEGMENTS = 6
@@ -1455,17 +1456,19 @@ def build_game_view(page: ft.Page, app_state: dict, navigate):
     mounted = True
     page.run_task(game_loop)
 
-    hud_padding_container.content = ft.Column(
-        [
-            top_row,
-            standalone_question_row,
-            ft.Container(expand=True),
-            compact_bottom_row,
-            standard_bottom_col,
-        ],
-        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
-        expand=True,
-        spacing=8,
+    hud_padding_container.content = safe_area(
+        ft.Column(
+            [
+                top_row,
+                standalone_question_row,
+                ft.Container(expand=True),
+                compact_bottom_row,
+                standard_bottom_col,
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+            expand=True,
+            spacing=8,
+        )
     )
 
     return ft.Stack(

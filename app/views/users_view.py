@@ -3,6 +3,7 @@ from collections.abc import Callable
 import flet as ft
 from app import api
 from app.errors import AppError
+from app.utils.layout import safe_area
 
 PREFERRED_ROLE_ORDER = ["Student", "Teacher", "Auditor", "Admin"]
 
@@ -1399,7 +1400,7 @@ def build_users_view(app_state: dict, navigate):
     )
 
     root_container = ft.Container(
-        content=shell,
+        content=safe_area(shell),
         bgcolor=BG_BEIGE,
         expand=True,
         padding=16,

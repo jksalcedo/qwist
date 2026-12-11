@@ -247,7 +247,14 @@ class TestFrontend(unittest.TestCase):
         student_id = self._create_user("student_users_ui", "Student")
         view = users_view.build_users_view(app_state, Mock())
 
-        self.assertEqual(view.content.scroll, ft.ScrollMode.AUTO)
+        self.assertEqual(
+            _find_control(
+                view,
+                ft.Column,
+                lambda control: control.scroll == ft.ScrollMode.AUTO,
+            ).scroll,
+            ft.ScrollMode.AUTO,
+        )
         tab_buttons = [
             control
             for control in _walk_controls(view)
