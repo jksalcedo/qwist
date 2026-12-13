@@ -49,7 +49,7 @@ class TestSeedDemoSecretHandling(unittest.TestCase):
             "AUDIT_KEY": secrets.token_urlsafe(32),
             "FERNET_KEY": Fernet.generate_key().decode("ascii"),
             "BCRYPT_ROUNDS": "10",
-            "PATHRUNNER_DB": str(self.db_path),
+            "QWIST_DB": str(self.db_path),
             **self.seed_passwords,
         }
         self.environment = patch.dict(os.environ, env_values)
