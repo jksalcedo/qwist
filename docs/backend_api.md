@@ -7,7 +7,7 @@
 
 ```bash
 source .venv/bin/activate          # or use .venv/bin/python
-cp .env.example .env               # then replace the three fake keys
+cp .env.example .env               # replace fake secrets and seed-password placeholders
 python -m app.cli initdb
 python -m app.cli seed
 
@@ -34,13 +34,13 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 
 ## 2. Demo accounts (100% fictional)
 
-| Role | Username | Password |
-| --- | --- | --- |
-| Admin | `admin.lira` | `Admin#Path2026!` |
-| Teacher | `teacher.ana` | `Teacher#Path2026!` |
-| Teacher | `teacher.ben` | `Teacher#Path2026!` |
-| Student | `student.cy` | `Student#Path2026!` |
-| Auditor | `auditor.dana` | `Auditor#Path2026!` |
+The seed creates the fictional accounts `admin.lira`, `teacher.ana`,
+`teacher.ben`, `student.cy`, and `auditor.dana`. Password values are omitted
+from this document. The seed reads each account's password from the
+corresponding `PATHRUNNER_SEED_PASSWORD_*` variable in the local `.env`; see
+`.env.example` for the variable names. Replace every placeholder with a
+unique, policy-compliant password before seeding. Placeholder values are
+rejected, and passwords are not printed.
 
 `teacher.ana` owns one published course and one draft. `teacher.ben` owns the
 same mix, which makes the ownership/IDOR demo and separation-of-duties demo easy.

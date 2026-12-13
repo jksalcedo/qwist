@@ -106,8 +106,10 @@ The seed script creates fictional names only. Usernames are:
 | `student.cy` | Student |
 | `auditor.dana` | Auditor |
 
-Passwords are generated from `DEMO_PASSWORD` in `data/seed_demo.py`. Do not add
-demo passwords to this README or commit real credentials.
+Seed passwords are read from the five per-user environment variables listed
+in `.env.example`. Before running the seed command, replace each placeholder
+in your local `.env` with a unique password that meets the configured policy.
+The seed script rejects placeholder values and does not print passwords.
 
 Reset bundled demo accounts and courses with:
 
@@ -120,7 +122,7 @@ python -m app.cli seed --force
 ```bash
 python -m pytest -v
 python -m bandit -r . -x ./.venv -f txt -o security/bandit_report.txt
-python -m pip_audit -r requirements.txt -f text -o security/pip_audit.txt
+python -m pip_audit -r requirements.txt -o security/pip_audit.txt
 python -m app.cli verify-chain
 ```
 
