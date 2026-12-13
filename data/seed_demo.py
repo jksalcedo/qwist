@@ -36,35 +36,35 @@ DEMO_USERS = [
         "id": "00000000-0000-4000-8000-000000000001",
         "username": "admin.lira",
         "display_name": "Mira Lira",
-        "email": "mira.lira@pathrunner.example",
+        "email": "mira.lira@qwist.example",
         "role": "Admin",
     },
     {
         "id": "00000000-0000-4000-8000-000000000002",
         "username": "teacher.ana",
         "display_name": "Ana Reyes",
-        "email": "ana.reyes@pathrunner.example",
+        "email": "ana.reyes@qwist.example",
         "role": "Teacher",
     },
     {
         "id": "00000000-0000-4000-8000-000000000003",
         "username": "teacher.ben",
         "display_name": "Ben Cruz",
-        "email": "ben.cruz@pathrunner.example",
+        "email": "ben.cruz@qwist.example",
         "role": "Teacher",
     },
     {
         "id": "00000000-0000-4000-8000-000000000004",
         "username": "student.cy",
         "display_name": "Cy Santos",
-        "email": "cy.santos@pathrunner.example",
+        "email": "cy.santos@qwist.example",
         "role": "Student",
     },
     {
         "id": "00000000-0000-4000-8000-000000000005",
         "username": "auditor.dana",
         "display_name": "Dana Flores",
-        "email": "dana.flores@pathrunner.example",
+        "email": "dana.flores@qwist.example",
         "role": "Auditor",
     },
 ]
@@ -257,7 +257,7 @@ def _insert_course(
                 str(
                     uuid.uuid5(
                         uuid.NAMESPACE_URL,
-                        f"pathrunner/question/{course['id']}/{index}",
+                        f"qwist/question/{course['id']}/{index}",
                     )
                 ),
                 course["id"],
@@ -316,7 +316,7 @@ def seed_demo(conn, *, force: bool = False) -> list[dict]:
 def main() -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Seed fictional PathRunner demo data")
+    parser = argparse.ArgumentParser(description="Seed fictional Qwist demo data")
     parser.add_argument(
         "--force",
         action="store_true",

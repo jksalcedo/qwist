@@ -18,7 +18,7 @@ from cryptography.fernet import Fernet
 from app.errors import ConfigError
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "pathrunner.db"
+DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "qwist.db"
 _DOTENV_LOADED = False
 
 
@@ -76,16 +76,16 @@ def _int_env(name: str, default: int, minimum: int, maximum: int) -> int:
 def db_path() -> Path:
     """Return the SQLite database path.
 
-    ``PATHRUNNER_DB`` wins over ``DB_PATH`` so automated tests can isolate
+    ``QWIST_DB`` wins over ``DB_PATH`` so automated tests can isolate
     themselves without clobbering a demo database.
     """
 
-    raw = os.environ.get("PATHRUNNER_DB") or os.environ.get("DB_PATH")
+    raw = os.environ.get("QWIST_DB") or os.environ.get("DB_PATH")
     if raw:
         return Path(raw).expanduser().resolve()
     flet_data = os.environ.get("FLET_APP_STORAGE_DATA")
     if flet_data:
-        return (Path(flet_data) / "pathrunner.db").expanduser().resolve()
+        return (Path(flet_data) / "qwist.db").expanduser().resolve()
     return DEFAULT_DB_PATH
 
 
@@ -171,7 +171,7 @@ def get_settings() -> Settings:
         db_path=db_path(),
         jwt_secret=jwt_secret,
         jwt_ttl_seconds=_int_env("JWT_TTL_SECONDS", 900, 60, 3600),
-        jwt_issuer=os.environ.get("JWT_ISSUER", "pathrunner-lms"),
+        jwt_issuer=os.environ.get("JWT_ISSUER", "qwist-lms"),
         audit_key=audit_key,
         fernet_key=fernet_raw.encode("ascii"),
         bcrypt_rounds=_int_env("BCRYPT_ROUNDS", 12, 10, 16),

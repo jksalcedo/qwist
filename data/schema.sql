@@ -1,4 +1,4 @@
--- PathRunner LMS - CS 319 secure access control schema.
+-- Qwist LMS - CS 319 secure access control schema.
 -- Roles, permissions, resource tables, and tamper-evident audit storage.
 -- All application SQL is parameterized; this file contains static DDL/DML only.
 

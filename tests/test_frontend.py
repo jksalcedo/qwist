@@ -1,4 +1,4 @@
-"""Frontend tests for the database-backed PathRunner LMS Flet application."""
+"""Frontend tests for the database-backed Qwist LMS Flet application."""
 
 import os
 import secrets
@@ -68,7 +68,7 @@ class TestFrontend(unittest.TestCase):
                 "JWT_SECRET": secrets.token_urlsafe(32),
                 "AUDIT_KEY": secrets.token_urlsafe(32),
                 "FERNET_KEY": Fernet.generate_key().decode("ascii"),
-                "PATHRUNNER_DB": str(self.db_path),
+                "QWIST_DB": str(self.db_path),
                 "BCRYPT_ROUNDS": "10",
                 "LOGIN_MAX_ATTEMPTS": "5",
                 "LOGIN_LOCK_MINUTES": "15",
@@ -127,7 +127,7 @@ class TestFrontend(unittest.TestCase):
         fresh_db = Path(self.tmp_dir.name) / "fresh_install.db"
         with patch.dict(
             os.environ,
-            {"PATHRUNNER_DB": str(fresh_db), "BCRYPT_ROUNDS": "10"},
+            {"QWIST_DB": str(fresh_db), "BCRYPT_ROUNDS": "10"},
         ):
             app_main._prepare_database()
 

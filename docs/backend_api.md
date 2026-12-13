@@ -12,7 +12,7 @@ python -m app.cli initdb
 python -m app.cli seed
 
 Set-Location 'C:\Users\user\Documents\CSPC\qwist\qwist'
-$env:PATHRUNNER_DB = 'C:\Users\user\Documents\CSPC\qwist\qwist\data\pathrunner.db'
+$env:QWIST_DB = 'C:\Users\user\Documents\CSPC\qwist\qwist\data\qwist.db'
 .\.venv\Scripts\flet.exe run .\main.py
 ```
 
@@ -189,8 +189,8 @@ anchor; document this in the threat model and keep periodic backups.
 ## 9. Backup / restore
 
 ```bash
-python -m app.cli backup backups/pathrunner-$(date +%F).db
-python -m app.cli restore backups/pathrunner-2026-12-07.db
+python -m app.cli backup backups/qwist-$(date +%F).db
+python -m app.cli restore backups/qwist-2026-12-07.db
 ```
 
 Backup uses the SQLite online backup API, runs `PRAGMA integrity_check`, and
