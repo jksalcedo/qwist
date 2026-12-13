@@ -53,8 +53,9 @@ def main(page: ft.Page):
     page.padding = 0
     page.bgcolor = "#f2b082"
 
+    target_db = config.db_path()
     _prepare_database()
-    conn = db.connect()
+    conn = db.connect(target_db)
 
     app_state = {
         "conn": conn,

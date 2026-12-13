@@ -20,6 +20,7 @@ from app.errors import ConfigError
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = PROJECT_ROOT / "data" / "qwist.db"
 _DOTENV_LOADED = False
+_DOTENV_VALUES: dict[str, str] = {}
 
 
 def _load_dotenv() -> None:
@@ -30,26 +31,26 @@ def _load_dotenv() -> None:
     """
 
     global _DOTENV_LOADED
-    if _DOTENV_LOADED:
-        return
-    _DOTENV_LOADED = True
+    if not _DOTENV_LOADED:
+        _DOTENV_LOADED = True
+        path = PROJECT_ROOT / ".env"
+        if path.is_file():
+            try:
+                lines = path.read_text(encoding="utf-8").splitlines()
+            except OSError:
+                lines = []
+            for raw in lines:
+                line = raw.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, value = line.split("=", 1)
+                key = key.strip()
+                value = value.strip().strip('"').strip("'")
+                if key:
+                    _DOTENV_VALUES[key] = value
 
-    path = PROJECT_ROOT / ".env"
-    if not path.is_file():
-        return
-    try:
-        lines = path.read_text(encoding="utf-8").splitlines()
-    except OSError:
-        return
-    for raw in lines:
-        line = raw.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        key = key.strip()
-        value = value.strip().strip('"').strip("'")
-        if key and key not in os.environ:
-            os.environ[key] = value
+    for key, value in _DOTENV_VALUES.items():
+        os.environ.setdefault(key, value)
 
 
 def _required(name: str, minimum_length: int = 1) -> str:
@@ -80,6 +81,7 @@ def db_path() -> Path:
     themselves without clobbering a demo database.
     """
 
+    _load_dotenv()
     raw = os.environ.get("QWIST_DB") or os.environ.get("DB_PATH")
     if raw:
         return Path(raw).expanduser().resolve()
