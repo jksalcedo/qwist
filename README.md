@@ -127,7 +127,7 @@ python -m pip install -r requirements-dev.txt
 
 ```bash
 python -m pytest -v
-python -m bandit -r . -x ./.venv -f txt -o security/bandit_report.txt
+python -m bandit -r app data main.py -f txt -o security/bandit_report.txt
 python -m pip_audit -r requirements.txt -f columns -o security/pip_audit.txt
 python -m app.cli verify-chain
 ```
