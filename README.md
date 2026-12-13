@@ -1,6 +1,6 @@
-# PathRunner LMS
+# Qwist LMS
 
-PathRunner LMS is a Python 3.12/Flet educational application that lets four
+Qwist LMS is a Python 3.12/Flet educational application that lets four
 fictional roles create, approve, play, administer, and audit learning courses
 through server-side RBAC. This project is a Track B1 implementation and extends
 the application development work with authentication, identity management,
@@ -91,8 +91,8 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 ```
 
-`PATHRUNNER_DB` may point to a dedicated test or demo database. The default
-database is `data/pathrunner.db`.
+`QWIST_DB` may point to a dedicated test or demo database. The default
+database is `data/qwist.db`.
 
 ## Demo accounts
 
@@ -119,10 +119,16 @@ python -m app.cli seed --force
 
 ## Tests and security checks
 
+Install the development tools before running tests and scans:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
 ```bash
 python -m pytest -v
 python -m bandit -r . -x ./.venv -f txt -o security/bandit_report.txt
-python -m pip_audit -r requirements.txt -o security/pip_audit.txt
+python -m pip_audit -r requirements.txt -f text -o security/pip_audit.txt
 python -m app.cli verify-chain
 ```
 
@@ -132,8 +138,8 @@ runs Bandit, pip-audit, and pytest on pull requests and pushes to `main`.
 ## Backup and restore
 
 ```bash
-python -m app.cli backup backups/pathrunner-backup.db
-python -m app.cli restore backups/pathrunner-backup.db
+python -m app.cli backup backups/qwist-backup.db
+python -m app.cli restore backups/qwist-backup.db
 ```
 
 Backups and restores are refused if SQLite integrity fails or the audit chain

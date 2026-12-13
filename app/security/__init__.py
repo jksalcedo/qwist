@@ -1,1 +1,1 @@
-"""Security primitives for PathRunner LMS."""
+"""Security primitives for Qwist LMS."""

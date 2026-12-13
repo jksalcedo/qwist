@@ -1,4 +1,4 @@
--- PathRunner LMS - CS 319 secure access control schema.
+-- Qwist LMS - CS 319 secure access control schema.
 -- Roles, permissions, resource tables, and tamper-evident audit storage.
 -- All application SQL is parameterized; this file contains static DDL/DML only.
 
@@ -149,6 +149,7 @@ INSERT OR IGNORE INTO permissions (id, description) VALUES
     ('user:read_pii',          'Reveal encrypted confidential user fields'),
     ('user:create',            'Create a user account'),
     ('user:update',            'Update user profile metadata'),
+    ('user:delete',            'Delete a user account'),
     ('user:deactivate',        'Deactivate a user account'),
     ('user:reactivate',        'Reactivate a user account'),
     ('user:reset_password',    'Reset another user password'),
@@ -192,6 +193,7 @@ INSERT OR IGNORE INTO role_permissions (role_id, permission_id) VALUES
     ('Admin', 'user:read_pii'),
     ('Admin', 'user:create'),
     ('Admin', 'user:update'),
+    ('Admin', 'user:delete'),
     ('Admin', 'user:deactivate'),
     ('Admin', 'user:reactivate'),
     ('Admin', 'user:reset_password'),

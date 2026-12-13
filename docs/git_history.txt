@@ -1,0 +1,420 @@
+=== bbd7d72 | jksalcedo | 2026-12-08 | feat: add fallback local secrets generation and Flet storage path for database ===
+
+ app/config.py | 51 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 51 insertions(+)
+=== d1442ad | jksalcedo | 2026-12-08 | ci: use Android-compatible requirements in release workflow ===
+
+ .github/workflows/release.yml | 2 ++
+ 1 file changed, 2 insertions(+)
+=== 5a941d8 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #27 from jksalcedo/feature/android-specific-req-workflow ===
+=== debc33b | jksalcedo | 2026-12-08 | refactor: remove explicit checkout ref and android requirements step in release workflow ===
+
+ .github/workflows/release.yml | 10 ----------
+ 1 file changed, 10 deletions(-)
+=== cf63b7e | jksalcedo | 2026-12-08 | feat: add Android-specific requirements and workflow step for release build ===
+
+ .github/workflows/release.yml | 2 ++
+ requirements-android.txt      | 4 ++++
+ 2 files changed, 6 insertions(+)
+=== 374af79 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #26 from jksalcedo/refactor/new_ui ===
+=== de1bed7 | hesuchris2 | 2026-12-08 | refactor: update users view tests for improved visibility and interaction checks ===
+
+ tests/test_frontend.py | 61 +++++++++++++++++++++++++++++++++++++-------------
+ 1 file changed, 45 insertions(+), 16 deletions(-)
+=== 409c5e7 | hesuchris2 | 2026-12-08 | refactor: simplify users view initialization in layout probe ===
+
+ _users_layout_probe.py | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+=== 86534a1 | hesuchris2 | 2026-12-08 | feat: enhance user interface with new styling helpers and layout adjustments ===
+
+ _users_layout_probe.py  |  69 ++++
+ app/views/users_view.py | 817 +++++++++++++++++++++++++++++++-----------------
+ tests/test_frontend.py  |   3 +
+ 3 files changed, 604 insertions(+), 285 deletions(-)
+=== 241be56 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #25 from jksalcedo/refactor/new_ui ===
+=== 7ddbb5d | hesuchris2 | 2026-12-08 | fix: handle RuntimeError in login view and update cryptography version ===
+
+ app/views/login_view.py | 6 +++++-
+ requirements.txt        | 2 +-
+ tests/test_frontend.py  | 8 +++++---
+ 3 files changed, 11 insertions(+), 5 deletions(-)
+=== f2b8adf | hesuchris2 | 2026-12-08 | Merge branch 'main' of https://github.com/jksalcedo/qwist into refactor/new_ui ===
+=== 9119b67 | hesuchris2 | 2026-12-08 | Refactor change password session handling and simplify mobile platform checks in game view ===
+
+ app/views/change_password_view.py |  2 +-
+ app/views/game_view.py            | 28 ++++++++++------------------
+ 2 files changed, 11 insertions(+), 19 deletions(-)
+=== 162fcbc | jksalcedo | 2026-12-08 | Merge branch 'main' of https://github.com/jksalcedo/qwist ===
+=== d868f4a | jksalcedo | 2026-12-08 | feat: add delete user functionality and corresponding permissions ===
+
+ app/api.py                 | 15 +++++++++++++
+ app/services/identity.py   | 53 ++++++++++++++++++++++++++++++++++++++++++++++
+ data/schema.sql            |  2 ++
+ tests/test_authz_matrix.py |  1 +
+ 4 files changed, 71 insertions(+)
+=== 8f14684 | hesuchris2 | 2026-12-08 | Refactor user creation view and enhance UI components ===
+
+ app/services/auth.py              |    2 +-
+ app/utils/orientation.py          |   69 +++
+ app/views/audit_view.py           |  665 +++++++++++++++------
+ app/views/change_password_view.py |  234 ++++++++
+ app/views/game_view.py            | 1012 +++++++++++++++++++++++---------
+ app/views/login_view.py           |  476 +++++++++++++--
+ app/views/menu_view.py            |  576 +++++++++++++-----
+ app/views/rbac_view.py            |   22 +-
+ app/views/studio_view.py          |  901 ++++++++++++++++++++--------
+ app/views/teacher_view.py         |   22 +-
+ app/views/users_view.py           | 1171 +++++++++++++++++++++++++++++++++----
+ docs/placeholder.doc              |    0
+ main.py                           |   22 +-
+ tests/test_frontend.py            |  296 ++++++++++
+ 14 files changed, 4424 insertions(+), 1044 deletions(-)
+=== b429933 | Kurt Rainier Aquino | 2026-12-08 | fix: revert cryptography version to 43.0.1 in requirements.txt ===
+
+ requirements.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== 1b8aceb | Kurt Rainier Aquino | 2026-12-08 | fix: update dependencies to use requirements-dev.txt for testing and security checks ===
+
+ .github/workflows/ci.yml | 2 +-
+ README.md                | 8 +++++++-
+ requirements.txt         | 5 +----
+ 3 files changed, 9 insertions(+), 6 deletions(-)
+=== c866026 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #24 from jksalcedo/github-workflows ===
+=== c34a1e9 | Kurt Rainier Aquino | 2026-12-08 | Merge branch 'main' into github-workflows ===
+=== 6647892 | Kurt Rainier Aquino | 2026-12-08 | feat: update CI and release workflows to use requirements-dev.txt for testing dependencies ===
+
+ .github/workflows/ci.yml      |  4 ++--
+ .github/workflows/release.yml | 10 ++--------
+ requirements-dev.txt          |  4 ++++
+ requirements.txt              |  7 ++-----
+ 4 files changed, 10 insertions(+), 15 deletions(-)
+=== b390f66 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #23 from jksalcedo/github-workflows ===
+=== b890cc4 | Kurt Rainier Aquino | 2026-12-08 | refactor: remove caching for Python setup in CI workflows ===
+
+ .github/workflows/release.yml | 6 ------
+ 1 file changed, 6 deletions(-)
+=== 34e90c2 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #22 from jksalcedo/github-workflows ===
+=== 9d6142d | Kurt Rainier Aquino | 2026-12-08 | feat: add release workflow for automated versioning and deployment ===
+
+ .github/workflows/release.yml | 265 ++++++++++++++++++++++++++++++++++++++++++
+ docs/placeholder.doc          |   0
+ 2 files changed, 265 insertions(+)
+=== 468c4a2 | jksalcedo | 2026-12-08 | docs: update contribution and AI statement for clarity and detail; add new development log entry on security core implementation ===
+
+ docs/contribution_and_ai_statement.md | 56 +++++++++++++----------------------
+ docs/dev_log.md                       | 23 ++++++++++++++
+ 2 files changed, 44 insertions(+), 35 deletions(-)
+=== ce5ff4e | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #21 from jksalcedo/FEAT/Doc-Requirements ===
+=== deecbae | Kurt Rainier Aquino | 2026-12-08 | docs: restructure contribution and AI statement for clarity and completeness ===
+
+ docs/contribution_and_ai_statement.md | 31 ++++++++++++++-----------------
+ 1 file changed, 14 insertions(+), 17 deletions(-)
+=== baa68d7 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #20 from jksalcedo/FEAT/Doc-Requirements ===
+=== 3548822 | Kurt Rainier Aquino | 2026-12-08 | docs: update README, add security and compliance documents, and enhance test reports ===
+
+ README.md                             | 166 ++++++++++++++++++++++++++++++----
+ docs/bia_and_recovery.md              |  54 +++++++++++
+ docs/contribution_and_ai_statement.md |  56 ++++++++++++
+ docs/dev_log.md                       | 124 +++++++++++++++++++++++++
+ docs/policy_and_compliance.md         |  65 +++++++++++++
+ docs/rbac_gate_check.md               |  20 ++++
+ docs/security_design.md               |  98 ++++++++++++++++++++
+ docs/test_and_pentest_report.md       |  68 ++++++++++++++
+ docs/threat_model_and_risks.md        |  65 +++++++++++++
+ requirements.txt                      |   3 +-
+ security/bandit_report.txt            |   4 +-
+ 11 files changed, 703 insertions(+), 20 deletions(-)
+=== 990e97d | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #19 from jksalcedo/refactor/new_ui ===
+=== 39c4ce1 | hesuchris2 | 2026-12-08 | Merge branch 'main' of https://github.com/jksalcedo/qwist into refactor/new_ui ===
+=== 0dabd50 | hesuchris2 | 2026-12-08 | refactor: adjust UI elements for consistency and improve role handling in menu and studio views ===
+
+ app/views/menu_view.py   | 62 ++++++++++++++++++++++++++++--------------------
+ app/views/studio_view.py |  4 ++--
+ 2 files changed, 38 insertions(+), 28 deletions(-)
+=== e6c9260 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #18 from jksalcedo/refactor/new_ui ===
+=== 598ccf1 | hesuchris2 | 2026-12-08 | Merge branch 'refactor/new_ui' of https://github.com/jksalcedo/qwist into refactor/new_ui ===
+=== aa58cc7 | hesuchris2 | 2026-12-08 | refactor: update pytest version constraint to allow minor updates ===
+
+ requirements.txt | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== d1535f4 | Kurt Rainier Aquino | 2026-12-08 | refactor: improve safe_update function to handle RuntimeError gracefully ===
+
+ app/views/studio_view.py | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+=== cefa10d | Kurt Rainier Aquino | 2026-12-08 | Merge branch 'main' into refactor/new_ui ===
+=== d5771bc | hesuchris2 | 2026-12-08 | refactor: update requirements and improve store import in tests ===
+
+ requirements.txt       | 1 +
+ tests/test_frontend.py | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+=== da74dfb | Kurt Rainier Aquino | 2026-12-08 | fix(ci): correct pip install command and remove unnecessary error handling in pytest step ===
+
+ .github/workflows/ci.yml | 5 ++---
+ requirements.txt         | 1 +
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+=== f560d64 | hesuchris2 | 2026-12-08 | refactor: remove token from app_state and simplify on_disconnect logic ===
+
+ main.py | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+=== fc55da0 | hesuchris2 | 2026-12-08 | refactor: remove test_seed_demo.py as part of UI overhaul ===
+
+ tests/test_seed_demo.py | 80 -------------------------------------------------
+ 1 file changed, 80 deletions(-)
+=== b48dbca | hesuchris2 | 2026-12-08 | Refactor user and course insertion logic in seed_demo.py; add force option for demo data restoration ===
+
+ .vscode/settings.json     |   3 +
+ app/cli.py                |  21 ++-
+ app/views/audit_view.py   | 240 ++++++++++----------------
+ app/views/game_view.py    | 151 ++++++++--------
+ app/views/login_view.py   | 118 ++++---------
+ app/views/menu_view.py    | 196 +++++++++++++++------
+ app/views/rbac_view.py    | 377 +++++++++++++++++-----------------------
+ app/views/studio_view.py  | 429 +++++++++++++++++++---------------------------
+ app/views/teacher_view.py | 301 +++++++++++++++++---------------
+ app/views/users_view.py   | 261 ++++++++++++++++++++++++++++
+ data/seed_demo.py         | 173 +++++++++++++------
+ docs/backend_api.md       |  14 +-
+ main.py                   | 117 +++++++++++--
+ store.py                  | 243 --------------------------
+ tests/test_seed_demo.py   |  80 +++++++++
+ 15 files changed, 1425 insertions(+), 1299 deletions(-)
+=== 0b50730 | Kurt Rainier Aquino | 2026-12-08 | chore(ci): add permissions section for content access in CI workflow ===
+
+ .github/workflows/ci.yml | 3 +++
+ 1 file changed, 3 insertions(+)
+=== 24f6b32 | Kurt Rainier Aquino | 2026-12-08 | refactor(tests): enhance test structure and improve security key generation in frontend tests ===
+
+ .github/workflows/ci.yml   |   2 +-
+ tests/test_authz_matrix.py |  11 +-
+ tests/test_frontend.py     | 293 +++++++++++++++++++++++++--------------------
+ 3 files changed, 173 insertions(+), 133 deletions(-)
+=== b6bc3fa | Kurt Rainier Aquino | 2026-12-08 | refactor(tests): update frontend tests for improved structure and role permission validation ===
+
+ tests/test_frontend.py | 153 ++++++++++++++++++++++++++++++++++++++++++-------
+ 1 file changed, 132 insertions(+), 21 deletions(-)
+=== cb0c72d | Kurt Rainier Aquino | 2026-12-08 | Merge branch 'main' of https://github.com/jksalcedo/qwist ===
+=== 9e0b793 | Kurt Rainier Aquino | 2026-12-08 | refactor(tests): update test_authz_matrix.py for SQLite-backed RBAC and enhance role-permission validation ===
+
+ tests/test_authz_matrix.py | 393 +++++++++++++++++++++++++++++----------------
+ 1 file changed, 251 insertions(+), 142 deletions(-)
+=== d2e5633 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #16 from jksalcedo/feature/question-management-validation-rbac-initial ===
+=== b0650a9 | Kurt Rainier Aquino | 2026-12-08 | Merge branch 'main' into feature/question-management-validation-rbac-initial ===
+=== b3756c5 | Kurt Rainier Aquino | 2026-12-08 | fix: resolve merge conflict in pathrunner_state.json ===
+
+ pathrunner_state.json | 3 ---
+ 1 file changed, 3 deletions(-)
+=== 2584a8a | Kurt Rainier Aquino | 2026-12-08 | Merge branch 'main' of https://github.com/jksalcedo/qwist ===
+=== b9587a3 | Kurt Rainier Aquino | 2026-12-08 | fix: update pytest command to use python -m for consistency ===
+
+ .github/workflows/ci.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== 2f0c5fb | jksalcedo | 2026-12-08 | feat: add README.md with project overview and setup instructions ===
+
+ README.md | 31 +++++++++++++++++++++++++++++++
+ 1 file changed, 31 insertions(+)
+=== e1b74e3 | jksalcedo | 2026-12-08 | Merge branch 'main' of https://github.com/jksalcedo/qwist ===
+=== 90d3857 | Kurt Rainier Aquino | 2026-12-08 | Merge pull request #17 from jksalcedo/Feat-CI-pipeline-and-Test ===
+=== f08eed9 | Kurt Rainier Aquino | 2026-12-08 | Merge branch 'main' of https://github.com/jksalcedo/qwist into Feat-CI-pipeline-and-Test ===
+=== 2d439d2 | Kurt Rainier Aquino | 2026-12-08 | fix(ci): update pytest command to use python -m for consistency ===
+
+ .github/workflows/ci.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== a71f38f | Kurt Rainier Aquino | 2026-12-08 | Merge branch 'main' of https://github.com/jksalcedo/qwist into Feat-CI-pipeline-and-Test ===
+=== 35187db | jksalcedo | 2026-12-02 | Update copyright holder in LICENSE file ===
+
+ LICENSE | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== 7c098bc | Kurt Rainier Aquino | 2026-12-07 | Merge pull request #15 from jksalcedo/Feat-CI-pipeline-and-Test ===
+=== a8bf6d0 | jksalcedo | 2026-12-07 | refactor: Remove password display from CLI and seed demo output ===
+
+ app/cli.py        | 2 +-
+ data/seed_demo.py | 5 ++---
+ 2 files changed, 3 insertions(+), 4 deletions(-)
+=== ebf2b77 | jksalcedo | 2026-12-07 | feat: Implement question management services and validation ===
+
+ .env.example               |   21 +
+ .gitignore                 |   10 +
+ app/__init__.py            |    1 +
+ app/api.py                 |  273 +++++++++++
+ app/classification.py      |   41 ++
+ app/cli.py                 |   99 ++++
+ app/config.py              |  130 ++++++
+ app/db.py                  |   88 ++++
+ app/errors.py              |   49 ++
+ app/rbac.py                |  146 ++++++
+ app/security/__init__.py   |    1 +
+ app/security/audit.py      |  211 +++++++++
+ app/security/crypto.py     |   38 ++
+ app/security/passwords.py  |   55 +++
+ app/security/tokens.py     |   98 ++++
+ app/serializers.py         |   92 ++++
+ app/services/__init__.py   |    1 +
+ app/services/audit.py      |   71 +++
+ app/services/auth.py       |  260 +++++++++++
+ app/services/backup.py     |  119 +++++
+ app/services/courses.py    |  403 ++++++++++++++++
+ app/services/identity.py   |  559 ++++++++++++++++++++++
+ app/services/questions.py  |  233 +++++++++
+ app/validation.py          |  256 ++++++++++
+ data/__init__.py           |    1 +
+ data/schema.sql            |  208 +++++++++
+ data/seed_demo.py          |  272 +++++++++++
+ docs/backend_api.md        |  226 +++++++++
+ pathrunner_state.json      | 1118 --------------------------------------------
+ requirements.txt           |    3 +-
+ security/bandit_report.txt |   22 +
+ security/pip_audit.txt     |    1 +
+ store.py                   |    8 +
+ 33 files changed, 3994 insertions(+), 1120 deletions(-)
+=== e5c079c | jksalcedo | 2026-12-02 | Update copyright holder in LICENSE file ===
+
+ LICENSE | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+=== b50b44a | Kurt Rainier Aquino | 2026-12-07 | Merge branch 'main' into Feat-CI-pipeline-and-Test ===
+=== da08101 | Kurt Rainier Aquino | 2026-12-07 | feat(test): update CI pipeline, enhance pathrunner state, and add frontend tests ===
+
+ .github/workflows/ci.yml   |   3 +-
+ pathrunner_state.json      | 109 ++++++++++++++++++++++++---------
+ tests/test_authz_matrix.py | 146 +++++++++++++++++++++++++++++++++++++++++++--
+ tests/test_frontend.py     |  62 +++++++++++++++++++
+ 4 files changed, 287 insertions(+), 33 deletions(-)
+=== 29c2f0a | Kurt Rainier Aquino | 2026-12-07 | Merge pull request #14 from jksalcedo/game ===
+=== 78ca238 | hesuchris2 | 2026-12-07 | Refactor code structure for improved readability and maintainability ===
+
+ app/views/menu_view.py    |  23 --
+ app/views/rbac_view.py    |   6 +-
+ app/views/studio_view.py  |  59 +--
+ app/views/teacher_view.py |   6 +-
+ main.py                   |  34 +-
+ pathrunner_state.json     | 974 +++++++++++++++++++++++-----------------------
+ 6 files changed, 535 insertions(+), 567 deletions(-)
+=== a2697e0 | Kurt Rainier Aquino | 2026-12-07 | Create codeql.yml ===
+
+ .github/workflows/codeql.yml | 101 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 101 insertions(+)
+=== 5a9397f | Kurt Rainier Aquino | 2026-12-07 | Add Bandit security linter workflow ===
+
+ .github/workflows/bandit.yml | 52 ++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 52 insertions(+)
+=== 0cf551c | Kurt Rainier Aquino | 2026-12-07 | Merge pull request #13 from jksalcedo/game ===
+=== decf0f7 | hesuchris2 | 2026-12-07 | fix: improve error handling in HUD and canvas updates; update lastScore and enhance audit log entries ===
+
+ app/views/game_view.py |  10 +--
+ pathrunner_state.json  | 200 ++++++++++++++++++++++++-------------------------
+ 2 files changed, 105 insertions(+), 105 deletions(-)
+=== d1f52d7 | hesuchris2 | 2026-12-07 | feat: update HUD controls and refine audit log entries ===
+
+ app/views/game_view.py |  42 ++--
+ pathrunner_state.json  | 526 ++++++++++++++++++++++++-------------------------
+ 2 files changed, 291 insertions(+), 277 deletions(-)
+=== f435f72 | Kurt Rainier Aquino | 2026-12-07 | Merge pull request #12 from jksalcedo/game ===
+=== a552bdd | hesuchris2 | 2026-12-07 | feat: shortened the worm, added apple mechanic, removed the lives mechanic. fix: mobile controls ===
+
+ app/views/game_view.py | 416 +++++++++++++++----------
+ pathrunner_state.json  | 803 ++++++++++++++++++++++++++-----------------------
+ 2 files changed, 693 insertions(+), 526 deletions(-)
+=== 9939dab | hesuchris2 | 2026-12-07 | feat: worm eating apple mechanic, made the worm shorter, removed lives mechanic, fix: button design ===
+
+ pathrunner_state.json | 679 +++++++++++++++++++++++---------------------------
+ 1 file changed, 317 insertions(+), 362 deletions(-)
+=== 6cc73e8 | Kurt Rainier Aquino | 2026-12-07 | Merge pull request #11 from jksalcedo/game ===
+=== e04e620 | hesuchris2 | 2026-12-07 | fix: movement and trail animation ===
+
+ app/views/game_view.py | 191 ++++++--------
+ pathrunner_state.json  | 679 ++++++++++++++++++++++++++-----------------------
+ 2 files changed, 435 insertions(+), 435 deletions(-)
+=== addb831 | Kurt Rainier Aquino | 2026-12-04 | Merge pull request #10 from jksalcedo/game ===
+=== 40dbb84 | hesuchris2 | 2026-12-04 | feat: enhance worm mechanics and update trap audit log ===
+
+ app/views/game_view.py | 261 +++++++++++++++++++++++++++++++------------------
+ pathrunner_state.json  | 180 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 345 insertions(+), 96 deletions(-)
+=== 4152334 | Kurt Rainier Aquino | 2026-12-04 | Merge pull request #9 from jksalcedo/github-workflows ===
+=== f2cfb62 | Kurt Rainier Aquino | 2026-12-04 | feat: add placeholder file for future development ===
+
+ {data => app/data}/placeholder.py | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+=== 0f06d0b | Kurt Rainier Aquino | 2026-12-03 | Merge pull request #8 from jksalcedo/base ===
+=== b65750b | hesuchris2 | 2026-12-03 | refactor: update game mechanics for worm movement and tunnel path tracking ===
+
+ app/views/game_view.py | 176 ++++++++++----------------
+ main.py                |  10 +-
+ pathrunner_state.json  | 333 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 403 insertions(+), 116 deletions(-)
+=== e585e65 | Kurt Rainier Aquino | 2026-12-03 | Merge pull request #7 from jksalcedo/base ===
+=== 28c862a | Kurt Rainier Aquino | 2026-12-03 | Merge branch 'main' of https://github.com/jksalcedo/qwist into base ===
+=== 957a079 | hesuchris2 | 2026-12-03 | Refactor game mechanics to implement tunnel locking and digging features ===
+
+ pathrunner_state.json | 211 ++++++++++++-
+ views/game_view.py    | 829 ++++++++++++++++++++++++++++++++++----------------
+ 2 files changed, 776 insertions(+), 264 deletions(-)
+=== f832169 | Kurt Rainier Aquino | 2026-12-03 | Merge pull request #6 from jksalcedo/Fix-File-directory ===
+=== 688e28e | Kurt Rainier Aquino | 2026-12-03 | refactor: update audit and RBAC views to handle guest users and improve user feedback delete: remove unused audit_view and rbac_view files add: create initial test suite for CI pipeline verification ===
+
+ app/views/audit_view.py    |  20 +-
+ app/views/rbac_view.py     |  25 +-
+ main.py                    |   4 +-
+ tests/placeholder          |   0
+ tests/test_authz_matrix.py |   6 +
+ views/audit_view.py        | 457 ----------------------------------
+ views/rbac_view.py         | 595 ---------------------------------------------
+ 7 files changed, 36 insertions(+), 1071 deletions(-)
+=== 1f45b8e | Kurt Rainier Aquino | 2026-12-03 | Merge pull request #4 from jksalcedo/github-workflows ===
+=== dfbf4a5 | Kurt Rainier Aquino | 2026-12-03 | Merge branch 'main' of https://github.com/jksalcedo/qwist into github-workflows ===
+=== b8a07a2 | Kurt Rainier Aquino | 2026-12-03 | Merge pull request #5 from jksalcedo/base ===
+=== ed91329 | hesuchris2 | 2026-12-03 | refactor: replace random module with secrets for secure random number generation ===
+
+ views/game_view.py | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+=== ea0bedd | Kurt Rainier Aquino | 2026-12-03 | Added placeholder files in various directories for future development. ===
+
+ {views => app/views}/__init__.py     |   0
+ app/views/audit_view.py              | 451 ++++++++++++++++++++++++++
+ {views => app/views}/game_view.py    |   0
+ {views => app/views}/login_view.py   |   0
+ {views => app/views}/menu_view.py    |   0
+ app/views/rbac_view.py               | 590 +++++++++++++++++++++++++++++++++++
+ {views => app/views}/studio_view.py  |   0
+ {views => app/views}/teacher_view.py |   0
+ data/placeholder.py                  |   0
+ docs/placeholder.doc                 |   0
+ security/placeholder                 |   0
+ tests/placeholder                    |   0
+ 12 files changed, 1041 insertions(+)
+=== 3d39550 | Kurt Rainier Aquino | 2026-12-03 | Merge pull request #2 from jksalcedo/github-workflows ===
+=== 2c5f581 | Kurt Rainier Aquino | 2026-12-03 | Merge pull request #3 from jksalcedo/base ===
+=== c4c58b6 | hesuchris2 | 2026-12-03 | Fix lastScore value and update audit log structure; adjust user handling in views ===
+
+ pathrunner_state.json | 65 ++++++++++++++++++++++++++++++++++++++++++++++++++-
+ store.py              | 35 +--------------------------
+ views/audit_view.py   | 20 ++++++++++------
+ views/rbac_view.py    | 25 ++++++++++++--------
+ 4 files changed, 93 insertions(+), 52 deletions(-)
+=== 6cd67e3 | Kurt Rainier Aquino | 2026-12-03 | ci: add automated bandit, pip audit, and pytest pipeline ===
+
+ .github/workflows/ci.yml | 36 ++++++++++++++++++++++++++++++++++++
+ 1 file changed, 36 insertions(+)
+=== b95d80a | Kurt Rainier Aquino | 2026-12-03 | Merge pull request #1 from jksalcedo/base ===
+=== ecc3767 | hesuchris2 | 2026-12-02 | upload base version ===
+
+ main.py               |  49 ++++
+ pathrunner_state.json | 288 ++++++++++++++++++++++
+ store.py              | 268 ++++++++++++++++++++
+ views/__init__.py     |   0
+ views/audit_view.py   | 451 ++++++++++++++++++++++++++++++++++
+ views/game_view.py    | 600 +++++++++++++++++++++++++++++++++++++++++++++
+ views/login_view.py   | 156 ++++++++++++
+ views/menu_view.py    | 337 +++++++++++++++++++++++++
+ views/rbac_view.py    | 590 ++++++++++++++++++++++++++++++++++++++++++++
+ views/studio_view.py  | 662 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ views/teacher_view.py | 562 ++++++++++++++++++++++++++++++++++++++++++
+ 11 files changed, 3963 insertions(+)
+=== fb5c079 | jksalcedo | 2026-12-02 | Add requirements.txt with initial package dependencies ===
+
+ requirements.txt | 7 +++++++
+ 1 file changed, 7 insertions(+)
+=== f137431 | Jaressen Kyle Salcedo | 2026-11-25 | Initial commit ===
+
+ .gitignore | 223 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ LICENSE    |  21 ++++++
+ 2 files changed, 244 insertions(+)

@@ -312,6 +312,59 @@ def update_user(
         raise NotFoundError()
     return public_user(updated, _roles(conn, user_id), reveal_pii=True)
 
+def delete_user(
+    conn: sqlite3.Connection,
+    token: str,
+    user_id: str,
+    *,
+    actor_password: str,
+) -> dict:
+    session = auth.resolve_session(conn, token)
+    rbac.require_permission(
+        conn,
+        session["user_id"],
+        "user:delete",
+        action="USER_DELETE",
+        resource_type="user",
+        resource_id=user_id,
+    )
+    _confirm_actor_password(conn, session, actor_password, action="USER_DELETE")
+
+    user_id = clean_uuid(user_id, field="user id")
+    if user_id == session["user_id"]:
+        _deny(
+            conn,
+            session,
+            action="USER_DELETE",
+            resource_id=user_id,
+            reason="Self-deletion blocked",
+        )
+    row = rbac.get_user(conn, user_id)
+    if row is None:
+        raise NotFoundError()
+
+    with db.transaction(conn):
+        try:
+            conn.execute(
+                "DELETE FROM users WHERE id = ?",
+                (user_id,),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise ConflictError(
+                "User owns courses or questions and cannot be deleted; deactivate instead"
+            ) from exc
+        audit.append_event(
+            conn,
+            action="USER_DELETE",
+            resource_type="user",
+            resource_id=user_id,
+            actor_user_id=session["user_id"],
+            actor_role=_actor_role(session),
+            decision="ALLOW",
+            outcome="SUCCESS",
+            reason="User deleted",
+        )
+    return {"id": row["id"], "username": row["username"], "deleted": True}
 
 def set_user_active(
     conn: sqlite3.Connection,

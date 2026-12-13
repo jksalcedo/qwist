@@ -99,6 +99,21 @@ def update_user(
         )
 
 
+def delete_user(
+    token: str,
+    user_id: str,
+    *,
+    actor_password: str,
+) -> None:
+    with open_db() as conn:
+        return identity_service.delete_user(
+            conn,
+            token,
+            user_id,
+            actor_password=actor_password,
+        )
+
+
 def set_user_active(
     token: str, user_id: str, *, active: bool, actor_password: str
 ) -> dict:
