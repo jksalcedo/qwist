@@ -61,6 +61,13 @@ class TestFrontend(unittest.TestCase):
         self.addCleanup(self.tmp_dir.cleanup)
         self.db_path = Path(self.tmp_dir.name) / "frontend_test.db"
         self.password = secrets.token_urlsafe(16) + "Aa1!"
+        self.seed_passwords = {
+            "admin.lira": secrets.token_urlsafe(16) + "Aa1!",
+            "teacher.ana": secrets.token_urlsafe(16) + "Bb2!",
+            "teacher.ben": secrets.token_urlsafe(16) + "Cc3!",
+            "student.cy": secrets.token_urlsafe(16) + "Dd4!",
+            "auditor.dana": secrets.token_urlsafe(16) + "Ee5!",
+        }
 
         self.environment = patch.dict(
             os.environ,
@@ -72,6 +79,11 @@ class TestFrontend(unittest.TestCase):
                 "BCRYPT_ROUNDS": "10",
                 "LOGIN_MAX_ATTEMPTS": "5",
                 "LOGIN_LOCK_MINUTES": "15",
+                "PATHRUNNER_SEED_PASSWORD_ADMIN_LIRA": self.seed_passwords["admin.lira"],
+                "PATHRUNNER_SEED_PASSWORD_TEACHER_ANA": self.seed_passwords["teacher.ana"],
+                "PATHRUNNER_SEED_PASSWORD_TEACHER_BEN": self.seed_passwords["teacher.ben"],
+                "PATHRUNNER_SEED_PASSWORD_STUDENT_CY": self.seed_passwords["student.cy"],
+                "PATHRUNNER_SEED_PASSWORD_AUDITOR_DANA": self.seed_passwords["auditor.dana"],
             },
         )
         self.environment.start()
@@ -131,8 +143,6 @@ class TestFrontend(unittest.TestCase):
         ):
             app_main._prepare_database()
 
-        from data.seed_demo import DEMO_PASSWORD
-
         with db.open_db(fresh_db) as conn:
             usernames = {
                 row["username"]
@@ -149,7 +159,7 @@ class TestFrontend(unittest.TestCase):
                 },
             )
             session = auth.login(
-                conn, "admin.lira", DEMO_PASSWORD["Admin"]
+                conn, "admin.lira", self.seed_passwords["admin.lira"]
             )
             self.assertIn("Admin", session["roles"])
 

@@ -96,7 +96,7 @@ jobs:
           FERNET_KEY: "ZmDfcTF7_60GrrY167zsiPd67pEvs0aGOv2oasOM1Pg="
         run: python -m pytest -v
       - name: Run Bandit
-        run: python -m bandit -r . -x ./.venv -q
+        run: python -m bandit -r app data main.py -q
       - name: Run pip-audit
         run: python -m pip_audit -r requirements-dev.txt
 

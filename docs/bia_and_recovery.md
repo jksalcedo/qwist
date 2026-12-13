@@ -49,5 +49,6 @@ Get-FileHash data\restored-test.db -Algorithm SHA256
 .\.venv\Scripts\python.exe -m app.cli verify-chain
 ```
 
-No measured restore result is recorded yet. Do not mark recovery testing
-complete until these results are captured.
+The final report must insert measured evidence. Until the restore test is
+executed and captured, this document is a draft recovery design rather than
+completed evidence.

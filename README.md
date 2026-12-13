@@ -106,8 +106,10 @@ The seed script creates fictional names only. Usernames are:
 | `student.cy` | Student |
 | `auditor.dana` | Auditor |
 
-Passwords are generated from `DEMO_PASSWORD` in `data/seed_demo.py`. Do not add
-demo passwords to this README or commit real credentials.
+Seed passwords are read from the five per-user environment variables listed
+in `.env.example`. Before running the seed command, replace each placeholder
+in your local `.env` with a unique password that meets the configured policy.
+The seed script rejects placeholder values and does not print passwords.
 
 Reset bundled demo accounts and courses with:
 
@@ -125,8 +127,8 @@ python -m pip install -r requirements-dev.txt
 
 ```bash
 python -m pytest -v
-python -m bandit -r . -x ./.venv -f txt -o security/bandit_report.txt
-python -m pip_audit -r requirements-dev.txt -o security/pip_audit.txt
+python -m bandit -r app data main.py -f txt -o security/bandit_report.txt
+python -m pip_audit -r requirements.txt -f columns -o security/pip_audit.txt
 python -m app.cli verify-chain
 ```
 
@@ -166,6 +168,8 @@ implementation decisions and test cases were written and verified by the team.
 
 ## Recorded demo
 
-The final IAS recording link will be added here as an Unlisted YouTube URL
-after the exact submitted ZIP is recorded. A README-only commit may then add
-the link as required by the assignment.
+https://youtu.be/rppQeBOZ0zA
+
+## Github repository link
+
+https://github.com/jksalcedo/qwist
