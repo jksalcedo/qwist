@@ -168,6 +168,4 @@ implementation decisions and test cases were written and verified by the team.
 
 ## Recorded demo
 
-The final IAS recording link will be added here as an Unlisted YouTube URL
-after the exact submitted ZIP is recorded. A README-only commit may then add
-the link as required by the assignment.
+https://youtu.be/rppQeBOZ0zA
