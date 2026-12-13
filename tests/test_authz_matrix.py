@@ -1,4 +1,4 @@
-"""SQLite-backed authorization tests for PathRunner LMS."""
+"""SQLite-backed authorization tests for Qwist LMS."""
 
 import os
 import secrets

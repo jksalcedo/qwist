@@ -89,6 +89,8 @@ COMMON_PASSWORDS = frozenset(
         "internet",
         "security",
         "security123",
+        "qwist",
+        "qwist123",
         "pathrunner",
         "pathrunner123",
     }

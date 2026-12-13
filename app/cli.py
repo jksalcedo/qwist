@@ -4,8 +4,8 @@ Examples:
     python -m app.cli initdb
     python -m app.cli seed
     python -m app.cli verify-chain
-    python -m app.cli backup backups/pathrunner-2026-12-07.db
-    python -m app.cli restore backups/pathrunner-2026-12-07.db
+    python -m app.cli backup backups/qwist-2026-12-07.db
+    python -m app.cli restore backups/qwist-2026-12-07.db
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def _verify_chain() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="PathRunner LMS administration")
+    parser = argparse.ArgumentParser(description="Qwist LMS administration")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("initdb", help="Create tables, roles, permissions, and triggers")

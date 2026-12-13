@@ -24,8 +24,8 @@ audit chain before certifying a backup. Successful backup files receive mode
 The production-like CLI commands are:
 
 ```bash
-python -m app.cli backup backups/pathrunner-backup.db
-python -m app.cli restore backups/pathrunner-backup.db
+python -m app.cli backup backups/qwist-backup.db
+python -m app.cli restore backups/qwist-backup.db
 ```
 
 ## Restore test evidence
@@ -42,7 +42,7 @@ The restore test is still required. Record:
 Recommended PowerShell commands:
 
 ```powershell
-Get-FileHash data\pathrunner.db -Algorithm SHA256
+Get-FileHash data\qwist.db -Algorithm SHA256
 .\.venv\Scripts\python.exe -m app.cli backup backups\restore-test.db
 .\.venv\Scripts\python.exe -m app.cli restore backups\restore-test.db --destination data\restored-test.db
 Get-FileHash data\restored-test.db -Algorithm SHA256

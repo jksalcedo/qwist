@@ -2,7 +2,7 @@
 
 ## Scenario and track
 
-PathRunner LMS is a Track B1 secure learning prototype for a small fictional
+Qwist LMS is a Track B1 secure learning prototype for a small fictional
 education organization. Its protected information includes account identities,
 teacher course drafts, published questions, confidential contact fields,
 internal course notes, and audit events.

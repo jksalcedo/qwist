@@ -1,1 +1,1 @@
-"""PathRunner LMS backend package."""
+"""Qwist LMS backend package."""
